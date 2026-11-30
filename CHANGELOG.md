@@ -1,5 +1,13 @@
 # Değişiklikler / Changelog
 
+## 0.5.2
+
+**Türkçe**
+- **Çift kısayol önlemi:** Aynı kısayol (aynı kısaltma ve aynı metin) farklı cihazlarda ayrı ayrı oluşturulduysa (ör. Espanso dosyası ya da örnek paket iki cihazda ayrı içe aktarıldıysa) senkron, "Drive'dan al" ve JSON içe aktarmada artık tek kayıt kalır. Kategorisi olan kopya tutulur; fazlası silinir ve bu silme diğer cihazlara da taşınır. Aynı kısaltmanın farklı metinli kayıtlarına dokunulmaz.
+
+**English**
+- **Duplicate shortcut prevention:** if the same shortcut (same abbreviation and same text) was created separately on different devices (e.g. the Espanso file or the sample pack imported on both), sync, "Get from Drive" and JSON import now keep a single record. The copy with a category is kept; the extra one is deleted and the deletion travels to the other devices. Records with the same abbreviation but different text are left alone.
+
 ## 0.5.1
 
 **Türkçe**

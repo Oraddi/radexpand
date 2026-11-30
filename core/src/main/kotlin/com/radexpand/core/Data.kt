@@ -319,7 +319,7 @@ object DataMerge {
 fun RadExpandData.forSync(): RadExpandData = RadExpandData(shortcuts = shortcuts, words = words, wordsClearedAt = wordsClearedAt)
 
 object SyncMerge {
-    data class Result(val shortcuts: List<ShortcutRecord>, val fromRemote: Int, val fromLocal: Int, val changed: Boolean)
+    data class Result(val shortcuts: List<ShortcutRecord>, val fromRemote: Int, val fromLocal: Int, val changed: Boolean, val deduplicated: Int = 0)
 
     fun merge(local: List<ShortcutRecord>, remote: List<ShortcutRecord>): Result {
         val byId = LinkedHashMap<String, ShortcutRecord>()
@@ -342,8 +342,34 @@ object SyncMerge {
         }
         val remoteIds = remote.map { it.id }.toSet()
         fromLocal += local.count { it.id !in remoteIds }
-        val merged = byId.values.toList()
-        return Result(merged, fromRemote, fromLocal, changed = fromRemote > 0)
+        val (merged, dup) = dedupe(byId.values.toList())
+        return Result(merged, fromRemote, fromLocal, changed = fromRemote > 0 || dup > 0, deduplicated = dup)
+    }
+
+    /**
+     * Ayni kisayol (ayni tetik + ayni metin) farkli cihazlarda ayri ayri olusturulmussa kimlikleri farklidir ve
+     * kimlige gore birlestirme ikisini de tutar (cift kisayol). Burada biri tutulur, digerleri silinmis isaretlenir.
+     * Secim her cihazda aynidir: gercek kategorisi olan > ornek paket > kategorisiz/"base"; esitse kucuk kimlik.
+     * Silme kaydi gruptaki en yeni tarihten bir sonra yazilir, boylece diger cihazlarda da kopya silinir.
+     */
+    fun dedupe(list: List<ShortcutRecord>): Pair<List<ShortcutRecord>, Int> {
+        val groups = list.filter { !it.deleted }
+            .groupBy { ShortcutIndex.normalize(it.trigger) to it.replacement.trim() }
+            .filterValues { it.size > 1 }
+        if (groups.isEmpty()) return list to 0
+        val kill = HashMap<String, Long>()
+        for (g in groups.values) {
+            val keep = g.minWith(compareBy<ShortcutRecord>({ categoryRank(it.category) }, { it.id }))
+            val t = g.maxOf { it.updatedAt } + 1
+            for (r in g) if (r.id != keep.id) kill[r.id] = t
+        }
+        return list.map { r -> kill[r.id]?.let { t -> r.copy(deleted = true, updatedAt = t) } ?: r } to kill.size
+    }
+
+    private fun categoryRank(c: String): Int = when {
+        c.isBlank() || c.equals("base", ignoreCase = true) -> 2
+        c.startsWith("Örnek") || c.startsWith("Sample") -> 1
+        else -> 0
     }
 }
 

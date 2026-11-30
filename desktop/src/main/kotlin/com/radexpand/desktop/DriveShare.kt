@@ -82,6 +82,7 @@ object DriveShare {
         DesktopStore.updatePrefs { it.copy(manualSyncUsed = true, lastSharedStamp = stamp(remote.shortcuts)) }
         val pendingNow = isPending(DesktopStore.data.value, DesktopStore.prefs.value)
         return tx("${r.fromRemote} kısayol alındı/güncellendi.", "${r.fromRemote} shortcuts received/updated.") +
+            (if (r.deduplicated > 0) tx(" ${r.deduplicated} çift kısayol tekleştirildi.", " ${r.deduplicated} duplicate shortcuts merged.") else "") +
             if (pendingNow) tx(" Bu bilgisayarda Drive'da olmayan değişiklikler de var: \"Drive'a gönder\" ile gönderin.", " This computer also has changes that are not in Drive: send them with \"Send to Drive\".") else ""
     }
 }
