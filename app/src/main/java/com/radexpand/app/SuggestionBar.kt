@@ -41,7 +41,8 @@ class SuggestionBar(private val context: Context, private val onPick: (String) -
         slots.forEach { addView(it) }
     }
 
-    fun show(words: List<String>) {
+    /** [next]: bir sonraki Tab'in yazacagi oneri (⇥ ile isaretlenir). */
+    fun show(words: List<String>, next: Int = 0) {
         hint.visibility = if (words.isEmpty()) View.VISIBLE else View.GONE
         slots.forEachIndexed { i, tv ->
             val w = words.getOrNull(i)
@@ -50,8 +51,8 @@ class SuggestionBar(private val context: Context, private val onPick: (String) -
                 tv.setOnClickListener(null)
             } else {
                 tv.visibility = View.VISIBLE
-                tv.text = if (i == 0) "$w  ⇥" else w
-                tv.setTypeface(null, if (i == 0) Typeface.BOLD else Typeface.NORMAL)
+                tv.text = if (i == next) "$w  ⇥" else w
+                tv.setTypeface(null, if (i == next) Typeface.BOLD else Typeface.NORMAL)
                 tv.setOnClickListener { onPick(w) }
             }
         }

@@ -16,18 +16,37 @@ class SuggestionTest {
     @Test fun `genel listeden oneri ve Tab ile kabul`() {
         var shown = emptyList<String>()
         val s = sim()
-        s.engine.onSuggestions = { l, _ -> shown = l }
+        s.engine.onSuggestions = { l, _, _ -> shown = l }
         s.type("Mut")
         assertEquals(listOf("Mutlu", "Mutlaka", "Mutfak"), shown)
         s.type("⇥")
         assertEquals("Mutlu", s.text)
-        assertTrue(shown.isEmpty())
+    }
+
+    @Test fun `art arda Tab siradaki oneriye gecer`() {
+        var next = -1
+        val s = sim()
+        s.engine.onSuggestions = { _, _, n -> next = n }
+        s.type("bir mut⇥")
+        assertEquals("bir mutlu", s.text)
+        assertEquals(1, next, "siradaki Tab ikinci oneriyi yazar")
+        s.type("⇥")
+        assertEquals("bir mutlaka", s.text)
+        s.type("⇥")
+        assertEquals("bir mutfak", s.text)
+        s.type("⇥")
+        assertEquals("bir mutlu", s.text, "sonuncudan sonra basa doner")
+        s.type("⇥⇥ var")
+        assertEquals("bir mutfak var", s.text)
+        // Baska bir tustan sonra Tab artik oneri dongusu degil
+        s.type(" xyz⇥")
+        assertEquals("bir mutfak var xyz	", s.text)
     }
 
     @Test fun `tip terimi genel listeden once gelir`() {
         val s = sim()
         var shown = emptyList<String>()
-        s.engine.onSuggestions = { l, _ -> shown = l }
+        s.engine.onSuggestions = { l, _, _ -> shown = l }
         s.type("bir hiper")
         assertEquals("hiperintens", shown.first())
         s.type("⇥ler")
@@ -43,7 +62,7 @@ class SuggestionTest {
     @Test fun `kelime icinde ya da bas bilinmeden oneri yok`() {
         val s = sim()
         var shown = emptyList<String>()
-        s.engine.onSuggestions = { l, _ -> shown = l }
+        s.engine.onSuggestions = { l, _, _ -> shown = l }
         s.type("xmut")
         assertTrue(shown.isEmpty())
         s.type(" 3mut")
@@ -54,7 +73,7 @@ class SuggestionTest {
         val s = sim()
         s.type("kolesistit ")
         var shown = emptyList<String>()
-        s.engine.onSuggestions = { l, _ -> shown = l }
+        s.engine.onSuggestions = { l, _, _ -> shown = l }
         s.type("koles")
         assertTrue(shown.isEmpty(), "bir kez yazilan kelime henuz onerilmez")
         s.type("istit kole")

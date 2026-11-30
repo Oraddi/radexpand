@@ -161,7 +161,7 @@ object Host {
     val search: StateFlow<SearchState?> get() = _search
 
     /** Kelime onerisi kutusu: oneriler ve yazi imlecinin ekran konumu (piksel). */
-    data class SuggestionState(val words: List<String>, val x: Int, val y: Int)
+    data class SuggestionState(val words: List<String>, val x: Int, val y: Int, val next: Int = 0)
 
     private val _suggestion = MutableStateFlow<SuggestionState?>(null)
     val suggestion: StateFlow<SuggestionState?> get() = _suggestion
@@ -194,8 +194,8 @@ object Host {
         engine.observer = DesktopStats
         learner.mergeFrom(d.words, d.wordsClearedAt)
         engine.onWordCompleted = { w -> if (settings.learnWords) learner.learn(w, System.currentTimeMillis()) }
-        engine.onSuggestions = { list, _ ->
-            _suggestion.value = if (list.isEmpty()) null else WinProcess.caretScreenPos()?.let { (x, y) -> SuggestionState(list, x, y) }
+        engine.onSuggestions = { list, _, next ->
+            _suggestion.value = if (list.isEmpty()) null else WinProcess.caretScreenPos()?.let { (x, y) -> SuggestionState(list, x, y, next) }
         }
         flusher.scheduleWithFixedDelay({ runCatching { flushWords() } }, 60, 60, java.util.concurrent.TimeUnit.SECONDS)
         apply(d)

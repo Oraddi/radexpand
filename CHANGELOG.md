@@ -1,5 +1,15 @@
 # Değişiklikler / Changelog
 
+## 0.5.1
+
+**Türkçe**
+- Kelime önerisi: **art arda Tab sıradaki öneriye geçer.** İlk Tab birinci öneriyi yazar; hemen tekrar Tab onu ikinciyle, sonra üçüncüyle değiştirir, sonra başa döner. Bir sonraki Tab'in yazacağı öneri çubukta/kutuda ⇥ ile işaretlidir. Başka bir tuşa basınca döngü biter.
+- Öğrenme yalnızca kelime bittiğinde (boşluk, noktalama) olur; Tab ile denenip geçilen öneriler sayılmaz.
+
+**English**
+- Word suggestions: **pressing Tab again moves to the next suggestion.** The first Tab writes the first suggestion; Tab again right away replaces it with the second, then the third, then wraps around. The suggestion the next Tab will write is marked with ⇥ in the bar/box. Any other key ends the cycle.
+- Words are learned only when finished (space, punctuation); suggestions skipped with Tab are not counted.
+
 ## 0.5.0
 
 **Türkçe**

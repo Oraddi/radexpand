@@ -35,7 +35,7 @@ class ExpansionEngine(
 
     /** Oneriler degisince: (oneriler, yazilan yarim kelime). Bos liste = goster(me). */
     @Volatile
-    var onSuggestions: ((List<String>, String) -> Unit)? = null
+    var onSuggestions: ((words: List<String>, typed: String, nextTab: Int) -> Unit)? = null
 
     /** Tamamlanan kelime (ogrenme icin). Parola alaninda ve kapali uygulamada cagrilmaz. */
     @Volatile
@@ -43,6 +43,11 @@ class ExpansionEngine(
 
     private var suggestions: List<String> = emptyList()
     private var suggestPrefix = ""
+
+    /** Tab ile oneri kabul edildikten hemen sonra: art arda Tab siradaki oneriye gecer. */
+    private class Cycle(val typed: String, val list: List<String>, var index: Int)
+
+    private var cycle: Cycle? = null
 
     private val buf = StringBuilder()
     private var anchored = false
@@ -128,8 +133,10 @@ class ExpansionEngine(
             clearSuggestions()
             return false
         }
+        val isTab = key is KeyInput.Trigger && key.key == TriggerKey.TAB
+        if (!isTab && key != KeyInput.Modifier) cycle = null
         val consumed = handleKey(key, f, port)
-        if (key != KeyInput.Modifier) refreshSuggestions()
+        if (key != KeyInput.Modifier && cycle == null) refreshSuggestions()
         return consumed
     }
 
@@ -193,6 +200,8 @@ class ExpansionEngine(
 
     private fun onTrigger(key: TriggerKey, f: FieldInfo, port: EditorPort): Boolean {
         last = null
+        // Oneri kabul edildikten hemen sonra Tab: siradaki oneri (mutlu -> mutlaka -> mutfak -> mutlu ...)
+        if (key == TriggerKey.TAB) cycle?.let { c -> return cycleNext(c, port) || passTrigger(key, f) }
         if (hasSelection) {
             diag.log("$key seçili metin var → geçti")
             return passTrigger(key, f)
@@ -209,7 +218,19 @@ class ExpansionEngine(
         }
         if (m == null) {
             // Kelime onerisi gorunuyorsa Tab onu kabul eder (kisayol her zaman onceliklidir).
-            if (key == TriggerKey.TAB && suggestions.isNotEmpty() && acceptSuggestion(suggestions[0], port)) return true
+            if (key == TriggerKey.TAB && suggestions.isNotEmpty()) {
+                val list = suggestions
+                val typed = currentWord()
+                if (typed != null && acceptSuggestion(list[0], port)) {
+                    if (list.size > 1) {
+                        cycle = Cycle(typed, list, 0)
+                        suggestions = list
+                        suggestPrefix = typed
+                        onSuggestions?.invoke(list, typed, 1)
+                    }
+                    return true
+                }
+            }
             completeWord()
             // Sablonda sirada bekleyen bir doldurma alani varsa Tab oraya gecer.
             if (key == TriggerKey.TAB && fieldJumps.isNotEmpty()) {
@@ -418,14 +439,36 @@ class ExpansionEngine(
         if (list == suggestions && (w ?: "") == suggestPrefix) return
         suggestions = list
         suggestPrefix = w ?: ""
-        onSuggestions?.invoke(list, suggestPrefix)
+        onSuggestions?.invoke(list, suggestPrefix, 0)
     }
 
     private fun clearSuggestions() {
         if (suggestions.isEmpty()) return
         suggestions = emptyList()
         suggestPrefix = ""
-        onSuggestions?.invoke(emptyList(), "")
+        onSuggestions?.invoke(emptyList(), "", 0)
+    }
+
+    /** Art arda Tab: yazilan oneriyi siradakiyle degistir. */
+    private fun cycleNext(c: Cycle, port: EditorPort): Boolean {
+        val cur = c.list[c.index]
+        val next = (c.index + 1) % c.list.size
+        val del = cur.length - c.typed.length
+        val ins = c.list[next].substring(c.typed.length)
+        if (!port.replaceBeforeCursor(del, ins, 0)) {
+            cycle = null
+            return false
+        }
+        bufferReplace(del, ins)
+        addMove(-del)
+        addMove(ins.length)
+        c.index = next
+        cycle = c
+        suggestions = c.list
+        suggestPrefix = c.typed
+        onSuggestions?.invoke(c.list, c.typed, (next + 1) % c.list.size)
+        diag.log("ÖNERİ sıradaki (${next + 1}/${c.list.size})")
+        return true
     }
 
     /** Oneriyi yaz: yarim kelimenin kalan harfleri eklenir, imlec kelimenin sonunda kalir. */
@@ -439,7 +482,7 @@ class ExpansionEngine(
         for (c in rest) append(c)
         addMove(rest.length)
         last = null
-        onWordCompleted?.invoke(word)
+        // Ogrenme kelime bitince (bosluk, noktalama) olur; art arda Tab ile degistirilen oneriler sayilmaz.
         diag.log("ÖNERİ kabul edildi (${word.length} harf)")
         clearSuggestions()
         return true

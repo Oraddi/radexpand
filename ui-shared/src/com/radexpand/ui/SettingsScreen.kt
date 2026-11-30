@@ -212,7 +212,7 @@ fun SettingsScreen(data: RadExpandData, store: DataStore, platform: PlatformSett
         SectionTitle(t("Kelime önerisi", "Word suggestions"))
         SwitchRow(
             t("Yazarken kelime öner", "Suggest words while typing"),
-            t("Bir kelimenin ilk harflerini yazınca tamamını önerir (ör. \"mut\" → \"mutfak\"). Tab ile kabul edilir; yazdığınız bir kısayolsa Tab önce kısayolu genişletir.", "Suggests the whole word after its first letters (e.g. \"radi\" → \"radiology\"). Accept with Tab; if what you typed is a shortcut, Tab expands the shortcut first."),
+            t("Bir kelimenin ilk harflerini yazınca tamamını önerir (ör. \"mut\" → \"mutfak\"). Tab ile kabul edilir; hemen tekrar Tab sıradaki öneriye geçer (2. ve 3. öneri). Yazdığınız bir kısayolsa Tab önce kısayolu genişletir.", "Suggests the whole word after its first letters (e.g. \"radi\" → \"radiology\"). Accept with Tab; pressing Tab again right away moves to the next suggestion (2nd, 3rd). If what you typed is a shortcut, Tab expands the shortcut first."),
             s.suggestionsEnabled,
         ) { v -> set { it.copy(suggestionsEnabled = v) } }
         if (s.suggestionsEnabled) {

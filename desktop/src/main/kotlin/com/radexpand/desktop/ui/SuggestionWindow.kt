@@ -62,8 +62,8 @@ fun SuggestionWindow(current: Host.SuggestionState?, settings: AppSettings) {
                 Row(Modifier.padding(horizontal = 6.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     st.words.forEachIndexed { i, w ->
                         Text(
-                            if (i == 0) "$w  ⇥" else w,
-                            fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal,
+                            if (i == st.next) "$w  ⇥" else w,
+                            fontWeight = if (i == st.next) FontWeight.Bold else FontWeight.Normal,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.clickable { Host.acceptSuggestionAt(i) }.padding(horizontal = 8.dp, vertical = 3.dp),
                         )

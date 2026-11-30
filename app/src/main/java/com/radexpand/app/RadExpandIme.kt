@@ -81,7 +81,7 @@ class RadExpandIme : InputMethodService() {
                 handler.postDelayed(flushWords, 60_000)
             }
         }
-        engine.onSuggestions = { list, _ -> showSuggestions(list) }
+        engine.onSuggestions = { list, _, next -> showSuggestions(list, next) }
         com.radexpand.core.Lang.lang = com.radexpand.core.Lang.defaultFor(Repo.data.value.settings.language)
         applyData(Repo.data.value)
         Repo.addListener(dataListener)
@@ -141,13 +141,13 @@ class RadExpandIme : InputMethodService() {
         return bar.view
     }
 
-    private fun showSuggestions(list: List<String>) {
+    private fun showSuggestions(list: List<String>, next: Int = 0) {
         if (list.isNotEmpty() && !candidatesShown) {
             // Ilk oneride cubuk acilir ve alan boyunca acik kalir (her harfte acilip kapanip ekrani oynatmasin).
             setCandidatesViewShown(true)
             candidatesShown = true
         }
-        suggestionBar?.show(list)
+        suggestionBar?.show(list, next)
     }
 
     private fun hideSuggestionBar() {

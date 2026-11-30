@@ -25,3 +25,6 @@ CLAUDE.md
 # Isletim sistemi
 .DS_Store
 Thumbs.db
+
+# Kullanicinin kendi raporlarindan cikarilan kisaltma onerileri (kisisel, depo disi)
+kisaltma-onerileri.md
