@@ -71,7 +71,7 @@ fun DriveShareCard(data: RadExpandData, say: (String) -> Unit) {
                 Button(onClick = { sendToDrive(say) }) { Text(t("Drive'a gönder", "Send to Drive")) }
                 OutlinedButton(onClick = { receiveFromDrive(say) }) { Text(t("Drive'dan al…", "Get from Drive…")) }
             }
-            Hint(t("Drive'a tarayıcıdan girilir: drive.google.com. RadExpand'in kendisi internete bağlanmaz.", "Drive is opened in the browser: drive.google.com. RadExpand itself does not connect to the internet."))
+            Hint(t("Drive'a tarayıcıdan girilir: drive.google.com. Bu yöntemde RadExpand Drive'a kendisi bağlanmaz.", "Drive is opened in the browser: drive.google.com. RadExpand does not connect to Drive itself."))
         }
     }
 }

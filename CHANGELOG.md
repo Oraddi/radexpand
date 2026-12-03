@@ -1,5 +1,25 @@
 # Değişiklikler / Changelog
 
+## 0.6.0
+
+**Türkçe**
+- **Kendi sunucunuzla otomatik eşitleme (Windows):** Aktar → "Sunucu ile eşitle" bölümüne sunucunuzdan aldığınız tek satırlık bağlantı metnini (`adres#anahtar`) yapıştırın. Kısayollar ve öğrenilen kelimeler bütün bilgisayarlarda kendiliğinden aynı kalır:
+  - program açılınca ve penceresi açıldığında sunucudan çeker; değişiklikleri 2 sn içinde gönderir; dakikada bir yalnızca "değişen var mı" diye sorar;
+  - iki bilgisayar aynı anda yazarsa ikinci yazan önce sunucudakini alıp birleştirir, hiçbir değişiklik kaybolmaz; internet yokken çalışmaya devam eder;
+  - her bilgisayarın ayrı anahtarı vardır, sunucudan tek tek iptal edilebilir; anahtar bilgisayarda Windows şifrelemesiyle saklanır.
+- Depoya bağımlılıksız küçük bir eşitleme sunucusu eklendi: `server/radexpand-server.mjs` (Node.js). Herkes kendi sunucusunda kullanabilir.
+- Sürüm sayfasında her zaman en yeni sürümü indiren sabit adlı dosyalar: `RadExpand-Windows.msi`, `RadExpand-Windows.zip` (APK için `RadExpand.apk` zaten vardı).
+- Android uygulaması değişmedi ve internete çıkmaz; tablet aynı dosyayı Syncthing gibi bir uygulamayla alabilir.
+
+**English**
+- **Automatic sync with your own server (Windows):** paste the one-line connection text (`address#key`) from your server into Import → "Sync with a server". Shortcuts and learned words then stay the same on every computer:
+  - pulls when the program starts and when its window opens; sends changes within 2 s; asks only "anything changed?" once a minute;
+  - if two computers write at the same time, the second first takes the server's version and merges, so no change is lost; keeps working offline;
+  - each computer has its own key, revocable one by one on the server; the key is stored with Windows encryption.
+- A small dependency-free sync server was added to the repository: `server/radexpand-server.mjs` (Node.js), usable by anyone on their own server.
+- The release page now has fixed-name files that always download the newest version: `RadExpand-Windows.msi`, `RadExpand-Windows.zip` (the APK already had `RadExpand.apk`).
+- The Android app is unchanged and never goes online; the tablet can receive the same file with an app such as Syncthing.
+
 ## 0.5.2
 
 **Türkçe**

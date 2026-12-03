@@ -23,6 +23,10 @@ data class DesktopPrefs(
     val manualSyncUsed: Boolean = false,
     /** Son gonderilen / alinan kisayol listesinin parmak izi ([DriveShare.stamp]). */
     val lastSharedStamp: String? = null,
+    /** Sunucu ile eşitleme adresi (ör. https://<sunucu>/rx-esitle); null = bağlı değil. */
+    val serverUrl: String? = null,
+    /** Bağlantı anahtarı, Windows DPAPI ile bu kullanıcıya özel şifrelenmiş (Base64). Düz metin saklanmaz. */
+    val serverKeyProtected: String? = null,
 )
 
 /**

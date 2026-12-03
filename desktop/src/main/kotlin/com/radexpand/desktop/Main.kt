@@ -67,6 +67,7 @@ fun main(args: Array<String>) {
     }
     Host.start(DesktopStore)
     DesktopSync.start()
+    ServerSync.start()
     EspansoWatch.start()
     Updater.start()
     UiLang.lang = Lang.lang
@@ -77,7 +78,7 @@ fun main(args: Array<String>) {
         val data by DesktopStore.data.collectAsState()
         fun quit() {
             // Drive'a elle tasima kullaniliyorsa ve gonderilmemis degisiklik varsa hatirlat.
-            if (DriveShare.isPending(DesktopStore.data.value, DesktopStore.prefs.value)) {
+            if (DesktopStore.prefs.value.serverUrl == null && DriveShare.isPending(DesktopStore.data.value, DesktopStore.prefs.value)) {
                 val answer = JOptionPane.showConfirmDialog(
                     null,
                     tx(
@@ -90,15 +91,16 @@ fun main(args: Array<String>) {
                 if (answer == JOptionPane.CANCEL_OPTION || answer == JOptionPane.CLOSED_OPTION) return
                 if (answer == JOptionPane.YES_OPTION) runCatching { DriveShare.send() }
             }
+            ServerSync.finishPending()
             Host.stop()
             exitApplication()
         }
         Tray(
             icon = icon,
             tooltip = if (Host.paused) t("RadExpand (duraklatıldı)", "RadExpand (paused)") else "RadExpand",
-            onAction = { visible = true },
+            onAction = { visible = true; ServerSync.syncNow() },
             menu = {
-                Item(t("RadExpand'i aç", "Open RadExpand"), onClick = { visible = true })
+                Item(t("RadExpand'i aç", "Open RadExpand"), onClick = { visible = true; ServerSync.syncNow() })
                 Item(if (Host.paused) t("Devam et", "Resume") else t("Duraklat", "Pause"), onClick = { Host.paused = !Host.paused })
                 Separator()
                 Item(t("Çıkış", "Exit"), onClick = { quit() })

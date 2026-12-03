@@ -74,6 +74,9 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item "desktop/build/compose/binaries/main/msi/RadExpand-$v.msi" "out/RadExpand-$v.msi"
           Compress-Archive -Path desktop/build/compose/binaries/main/app/RadExpand -DestinationPath "out/RadExpand-Windows-$v.zip"
+          # Sabit adli kopyalar: .../releases/latest/download/RadExpand-Windows.msi (ve .zip) her zaman en yeni surumu indirir
+          Copy-Item "out/RadExpand-$v.msi" "out/RadExpand-Windows.msi"
+          Copy-Item "out/RadExpand-Windows-$v.zip" "out/RadExpand-Windows.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: windows

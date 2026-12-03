@@ -223,6 +223,8 @@ private fun TransferScreen(data: RadExpandData, snackbar: SnackbarHostState, pic
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp).verticalScroll(rememberScrollState())) {
+        ServerSyncCard { say(it) }
+
         DriveShareCard(data) { say(it) }
 
         SectionTitle(t("Espanso'dan ya da yedekten içe aktar", "Import from Espanso or a backup"))
