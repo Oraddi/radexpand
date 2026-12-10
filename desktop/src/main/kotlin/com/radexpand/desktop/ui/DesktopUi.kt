@@ -323,6 +323,26 @@ private fun WindowsSettings(data: RadExpandData, onExit: () -> Unit) {
             supportsDynamicColor = false,
             startKeyCapture = { cb -> Host.captureKey = { combo, label -> cb(combo.encode(), label) } },
             cancelKeyCapture = { Host.captureKey = null },
+            update = {
+                SectionTitle(t("Güncelleme", "Updates"))
+                Text(t("Bu sürüm: ", "This version: ") + Updater.currentVersion)
+                SwitchRow(
+                    t("Güncellemeleri otomatik kontrol et", "Check for updates automatically"),
+                    t("Açılışta ve günde bir kez GitHub'a tek küçük bir istek gönderilir; yazdığınız hiçbir şey gönderilmez. Sormadan kurmaz.", "One small request to GitHub at startup and once a day; nothing you type is sent. Never installs without asking."),
+                    s.checkUpdates,
+                ) { v -> set { it.copy(checkUpdates = v) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = { Updater.checkNow() }, enabled = !upd.checking && !upd.downloading) { Text(if (upd.checking) t("Kontrol ediliyor…", "Checking…") else t("Şimdi kontrol et", "Check now")) }
+                    if (upd.updateAvailable && upd.installerUrl != null) {
+                        Button(onClick = { Updater.downloadAndInstall(onExit) }, enabled = !upd.downloading) { Text(t("İndir ve kur", "Download and install") + " (${upd.latest})") }
+                    }
+                    if (upd.updateAvailable) {
+                        TextButton(onClick = { runCatching { Desktop.getDesktop().browse(URI(upd.pageUrl)) } }) { Text(t("Sürüm notları", "Release notes")) }
+                    }
+                }
+                if (upd.downloading) LinearProgressIndicator(progress = { upd.progress }, modifier = Modifier.fillMaxWidth())
+                upd.message?.let { Hint(it) }
+            },
             bottom = {
                 SectionTitle("Windows")
                 SwitchRow(
@@ -378,25 +398,6 @@ private fun WindowsSettings(data: RadExpandData, onExit: () -> Unit) {
                         st.copy(disabledPackages = if (off) cur + id else cur - id)
                     }
                 }
-
-                SectionTitle(t("Güncelleme", "Updates"))
-                Text(t("Bu sürüm: ", "This version: ") + Updater.currentVersion)
-                SwitchRow(
-                    t("Güncellemeleri otomatik kontrol et", "Check for updates automatically"),
-                    t("Açılışta ve günde bir kez GitHub'a tek küçük bir istek gönderilir; yazdığınız hiçbir şey gönderilmez. Sormadan kurmaz.", "One small request to GitHub at startup and once a day; nothing you type is sent. Never installs without asking."),
-                    s.checkUpdates,
-                ) { v -> set { it.copy(checkUpdates = v) } }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { Updater.checkNow() }, enabled = !upd.checking && !upd.downloading) { Text(if (upd.checking) t("Kontrol ediliyor…", "Checking…") else t("Şimdi kontrol et", "Check now")) }
-                    if (upd.updateAvailable && upd.installerUrl != null) {
-                        Button(onClick = { Updater.downloadAndInstall(onExit) }, enabled = !upd.downloading) { Text(t("İndir ve kur", "Download and install") + " (${upd.latest})") }
-                    }
-                    if (upd.updateAvailable) {
-                        TextButton(onClick = { runCatching { Desktop.getDesktop().browse(URI(upd.pageUrl)) } }) { Text(t("Sürüm notları", "Release notes")) }
-                    }
-                }
-                if (upd.downloading) LinearProgressIndicator(progress = { upd.progress }, modifier = Modifier.fillMaxWidth())
-                upd.message?.let { Hint(it) }
 
                 SectionTitle(t("Bilinen Windows sınırlamaları", "Known Windows limitations"))
                 Hint(t("• Yönetici olarak çalışan programlarda (bazı RIS/PACS istemcileri) RadExpand'in de yönetici olarak çalıştırılması gerekir.", "• In programs running as administrator (some RIS/PACS clients), RadExpand must also run as administrator."))

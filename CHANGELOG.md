@@ -1,5 +1,29 @@
 # Değişiklikler / Changelog
 
+## 0.7.0
+
+**Türkçe**
+- **Öğrenilen kelimeleri yönetme:** Ayarlar → Kelime önerisi → "Kelimeleri yönet": arama, toplu seçim, seçilenleri silme, elle kelime ekleme, kelime düzeltme. Aynı işlemler portal sayfasında da var.
+  - Silinen kelime artık hiçbir listeden (tıp terimleri, genel liste dahil) önerilmez, senkronla diğer cihazlarda da silinir ve yazılınca yeniden öğrenilmez. Geri getirmek için elle ekleyin.
+  - Elle eklenen kelime hemen önerilmeye başlar.
+  - "Tümünü sil" daha önce silinen kelimeleri yeniden önermez.
+- **Kısayolları kategoriler arasında taşıma:** listede görünür bir "Seç" düğmesi (toplu seçim → kategoriye taşı, pasif/aktif yap, sil) ve her satırda "⋮" menüsüyle tek dokunuşla taşıma. Kategori penceresinde mevcut kategoriye dokunmak yeterli; "Kategorisiz" seçeneği de var.
+- **Güncelleme ayarların en üstünde** (Windows: indir ve kur; Android: son sürümü indir).
+- **Windows:** güncelleme kurulunca RadExpand kendiliğinden yeniden açılır (0.7.0'dan sonraki güncellemelerde geçerli).
+- **Yeni görünümler:** temalar Sepya (kâğıt), Gece mavisi, Tam siyah, Yüksek karşıtlık; renkler Kırmızı, Pembe, Çivit, Turkuaz, Kehribar, Kahve, Arduvaz.
+- Android: güncellemede izinlerle uğraşmamak için ayarlarda adım adım açıklama.
+
+**English**
+- **Managing learned words:** Settings → Word suggestions → "Manage words": search, multi-select, delete selected, add a word by hand, correct a word. The portal page has the same actions.
+  - A deleted word is no longer suggested from any list (medical terms and the general list included), is deleted on your other devices through sync and is not learned again when typed. Add it by hand to bring it back.
+  - A word added by hand is suggested right away.
+  - "Delete all" keeps earlier deleted words blocked.
+- **Moving shortcuts between categories:** a visible "Select" button in the list (multi-select → move to category, activate/deactivate, delete) and a "⋮" menu on each row for one-tap moves. In the category dialog, tapping an existing category is enough; "No category" is available too.
+- **Updates are at the top of Settings** (Windows: download and install; Android: download latest version).
+- **Windows:** RadExpand reopens by itself after an update is installed (applies to updates after 0.7.0).
+- **New looks:** themes Sepia (paper), Night blue, Pure black, High contrast; colours Red, Pink, Indigo, Cyan, Amber, Brown, Slate.
+- Android: step-by-step note in Settings so updates do not need permission toggling.
+
 ## 0.6.0
 
 **Türkçe**

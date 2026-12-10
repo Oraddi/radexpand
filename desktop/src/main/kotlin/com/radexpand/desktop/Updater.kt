@@ -89,7 +89,7 @@ object Updater {
         }
     }
 
-    /** Kurulum dosyasini indir, calistir ve uygulamayi kapat (kurulum yeni surumu baslatir). */
+    /** Kurulum dosyasini indir, calistir ve uygulamayi kapat; kurulum bitince yeni surum kendiliginden acilir. */
     fun downloadAndInstall(onExit: () -> Unit) = exec.execute {
         val url = _state.value.installerUrl ?: return@execute
         try {
@@ -114,13 +114,34 @@ object Updater {
             }
             _state.value = _state.value.copy(downloading = false, message = tx("Kurulum başlatılıyor…", "Starting the installer…"))
             // msiexec: eski surumu kaldirip yenisini kurar (ayni upgradeUuid); veriler %APPDATA%'da kalir.
-            ProcessBuilder("msiexec", "/i", file.absolutePath, "/passive").start()
+            // Kurulum bitince yeni surum kendiliginden acilir: kucuk bir .cmd msiexec'i bekler, sonra RadExpand'i baslatir.
+            val exe = Autostart.exePath
+            val script = File(System.getProperty("java.io.tmpdir"), "radexpand-guncelle.cmd")
+            script.writeText(
+                buildString {
+                    append("@echo off\r\nchcp 65001 >nul\r\n")
+                    append("start \"\" /wait msiexec /i \"${file.absolutePath}\" /passive /norestart\r\n")
+                    if (exe != null) append("start \"\" \"$exe\"\r\n")
+                },
+                Charsets.UTF_8,
+            )
+            // Pencere acmadan calistir (CREATE_NO_WINDOW); olmazsa msiexec'i dogrudan baslat (eski davranis).
+            if (!runHiddenCmd(script)) ProcessBuilder("msiexec", "/i", file.absolutePath, "/passive").start()
             Thread.sleep(800)
             onExit()
         } catch (e: Exception) {
             _state.value = _state.value.copy(downloading = false, message = tx("Güncelleme başarısız: ", "Update failed: ") + (e.message ?: e.javaClass.simpleName))
         }
     }
+
+    /** .cmd dosyasini konsol penceresi acmadan, bu surecten bagimsiz calistir (CREATE_NO_WINDOW). */
+    internal fun runHiddenCmd(script: File): Boolean = runCatching {
+        com.sun.jna.platform.win32.Kernel32.INSTANCE.CreateProcess(
+            null, "cmd.exe /c \"${script.absolutePath}\"", null, null, false,
+            com.sun.jna.platform.win32.WinDef.DWORD(0x08000000L), null, null,
+            com.sun.jna.platform.win32.WinBase.STARTUPINFO(), com.sun.jna.platform.win32.WinBase.PROCESS_INFORMATION(),
+        )
+    }.getOrDefault(false)
 
     /** "0.10.0" > "0.9.2" gibi surum karsilastirmasi. */
     fun isNewer(candidate: String, current: String): Boolean {

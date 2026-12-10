@@ -60,6 +60,8 @@ class PlatformSettings(
     val cancelKeyCapture: () -> Unit,
     /** Ust kisimda (klavye kurulumu vb.) gosterilecek bolum. */
     val top: @Composable () -> Unit = {},
+    /** En ustte gosterilen guncelleme bolumu (Windows: indir ve kur; Android: son surumu indir). */
+    val update: @Composable () -> Unit = {},
     /** Alt kisimda (Windows: baslangic, guncelleme; Android: klavye cikinca) gosterilecek bolum. */
     val bottom: @Composable () -> Unit = {},
 )
@@ -70,6 +72,7 @@ fun SettingsScreen(data: RadExpandData, store: DataStore, platform: PlatformSett
     fun set(f: (AppSettings) -> AppSettings) = store.update { it.copy(settings = f(it.settings)) }
     var capturing by remember { mutableStateOf<String?>(null) } // "special" | "pause"
     var askReset by remember { mutableStateOf(false) }
+    var showWords by remember { mutableStateOf(false) }
 
     Column(
         Modifier.fillMaxSize().padding(horizontal = 24.dp).verticalScroll(rememberScrollState()),
@@ -80,6 +83,7 @@ fun SettingsScreen(data: RadExpandData, store: DataStore, platform: PlatformSett
             t("Kapalıyken hiçbir şey genişletmez; klavye normal yazar.", "When off, nothing expands; the keyboard types normally."),
             s.enabled,
         ) { v -> set { it.copy(enabled = v) } }
+        platform.update()
         platform.top()
 
         // ------------------------------------------------------------ dil ve gorunum
@@ -92,6 +96,10 @@ fun SettingsScreen(data: RadExpandData, store: DataStore, platform: PlatformSett
             FilterChip(s.theme == ThemeMode.SYSTEM, { set { it.copy(theme = ThemeMode.SYSTEM) } }, { Text(t("Sistem", "System")) })
             FilterChip(s.theme == ThemeMode.LIGHT, { set { it.copy(theme = ThemeMode.LIGHT) } }, { Text(t("Açık", "Light")) })
             FilterChip(s.theme == ThemeMode.DARK, { set { it.copy(theme = ThemeMode.DARK) } }, { Text(t("Koyu", "Dark")) })
+            FilterChip(s.theme == ThemeMode.SEPIA, { set { it.copy(theme = ThemeMode.SEPIA) } }, { Text(t("Sepya (kâğıt)", "Sepia (paper)")) })
+            FilterChip(s.theme == ThemeMode.NAVY, { set { it.copy(theme = ThemeMode.NAVY) } }, { Text(t("Gece mavisi", "Night blue")) })
+            FilterChip(s.theme == ThemeMode.BLACK, { set { it.copy(theme = ThemeMode.BLACK) } }, { Text(t("Tam siyah", "Pure black")) })
+            FilterChip(s.theme == ThemeMode.CONTRAST, { set { it.copy(theme = ThemeMode.CONTRAST) } }, { Text(t("Yüksek karşıtlık", "High contrast")) })
         }
         ChoiceRow(t("Renk", "Colour")) {
             Accent.entries.filter { it != Accent.DYNAMIC || platform.supportsDynamicColor }.forEach { a ->
@@ -107,6 +115,13 @@ fun SettingsScreen(data: RadExpandData, store: DataStore, platform: PlatformSett
                                     Accent.PURPLE -> t(" Mor", " Purple")
                                     Accent.ORANGE -> t(" Turuncu", " Orange")
                                     Accent.GREEN -> t(" Yeşil", " Green")
+                                    Accent.RED -> t(" Kırmızı", " Red")
+                                    Accent.PINK -> t(" Pembe", " Pink")
+                                    Accent.INDIGO -> t(" Çivit", " Indigo")
+                                    Accent.CYAN -> t(" Turkuaz", " Cyan")
+                                    Accent.AMBER -> t(" Kehribar", " Amber")
+                                    Accent.BROWN -> t(" Kahve", " Brown")
+                                    Accent.SLATE -> t(" Arduvaz", " Slate")
                                     Accent.DYNAMIC -> t("Duvar kâğıdı", "Wallpaper")
                                 },
                             )
@@ -233,16 +248,15 @@ fun SettingsScreen(data: RadExpandData, store: DataStore, platform: PlatformSett
         SwitchRow(
             t("Yazdığım kelimeleri öğren", "Learn the words I type"),
             t(
-                "Sık yazdığınız kelimeler öneride öne çıkar (en az 2 kez yazılan kelimeler). Kelimeler yalnızca bu cihazda ve kendi senkron / Drive dosyanızda durur; parola alanlarında ve kapalı uygulamalarda öğrenilmez. Şu an ${data.words.size} kelime.",
-                "Words you type often move to the top (after you type them at least twice). They stay only on this device and in your own sync / Drive file; never learned in password fields or turned-off apps. Currently ${data.words.size} words.",
+                "Sık yazdığınız kelimeler öneride öne çıkar (en az 2 kez yazılan kelimeler). Kelimeler yalnızca bu cihazda ve kendi senkron / Drive dosyanızda durur; parola alanlarında ve kapalı uygulamalarda öğrenilmez. Şu an ${data.words.count { !it.deleted }} kelime.",
+                "Words you type often move to the top (after you type them at least twice). They stay only on this device and in your own sync / Drive file; never learned in password fields or turned-off apps. Currently ${data.words.count { !it.deleted }} words.",
             ),
             s.learnWords,
         ) { v -> set { it.copy(learnWords = v) } }
-        if (data.words.isNotEmpty()) {
-            OutlinedButton(onClick = { store.update { it.copy(words = emptyList(), wordsClearedAt = System.currentTimeMillis()) } }) {
-                Text(t("Öğrenilen kelimeleri sil", "Delete learned words"))
-            }
+        OutlinedButton(onClick = { showWords = true }) {
+            Text(t("Kelimeleri yönet (ara, sil, ekle, düzelt)…", "Manage words (search, delete, add, correct)…"))
         }
+        if (showWords) WordsDialog(data, store) { showWords = false }
 
         // ------------------------------------------------------------ kelime davranislari
         SectionTitle(t("Kelime davranışları", "Word behaviour"))

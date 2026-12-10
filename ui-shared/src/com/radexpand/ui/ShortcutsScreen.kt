@@ -1,11 +1,14 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 
 package com.radexpand.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,16 +21,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -75,6 +82,9 @@ fun ShortcutsScreen(data: RadExpandData, snackbar: SnackbarHostState, store: Dat
     var editing by remember { mutableStateOf<ShortcutRecord?>(null) }
     var isNew by remember { mutableStateOf(false) }
     var askCategory by remember { mutableStateOf(false) }
+    /** Kategori penceresinin uygulanacagi kisayollar (toplu secim ya da tek satirdan "Yeni kategori"). */
+    var categoryTargets by remember { mutableStateOf(setOf<String>()) }
+    var selectMode by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val collator = remember { Collator.getInstance(TurkishCase.TR) }
 
@@ -100,7 +110,7 @@ fun ShortcutsScreen(data: RadExpandData, snackbar: SnackbarHostState, store: Dat
             )
             .toList()
     }
-    val selecting = selected.isNotEmpty()
+    val selecting = selectMode || selected.isNotEmpty()
 
     fun deleteSelected() {
         val ids = selected
@@ -124,6 +134,10 @@ fun ShortcutsScreen(data: RadExpandData, snackbar: SnackbarHostState, store: Dat
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(12.dp))
+            OutlinedButton(onClick = { if (selecting) { selectMode = false; selected = emptySet() } else selectMode = true }) {
+                Text(if (selecting) t("Seçimi bitir", "Done") else t("Seç", "Select"))
+            }
+            Spacer(Modifier.width(8.dp))
             Button(onClick = {
                 isNew = true
                 editing = ShortcutRecord(
@@ -162,10 +176,10 @@ fun ShortcutsScreen(data: RadExpandData, snackbar: SnackbarHostState, store: Dat
                     } else {
                         TextButton(onClick = { store.update { DataOps.setEnabled(it, selected, true, now()) }; selected = emptySet() }) { Text(t("Aktif yap", "Activate")) }
                         TextButton(onClick = { store.update { DataOps.setEnabled(it, selected, false, now()) }; selected = emptySet() }) { Text(t("Pasif yap", "Deactivate")) }
-                        TextButton(onClick = { askCategory = true }) { Text(t("Kategori…", "Category…")) }
+                        TextButton(enabled = selected.isNotEmpty(), onClick = { categoryTargets = selected; askCategory = true }) { Text(t("Kategoriye taşı…", "Move to category…")) }
                         TextButton(onClick = { deleteSelected() }) { Text(t("Sil", "Delete"), color = MaterialTheme.colorScheme.error) }
                     }
-                    TextButton(onClick = { selected = emptySet() }) { Text(t("Vazgeç", "Cancel")) }
+                    TextButton(onClick = { selected = emptySet(); selectMode = false }) { Text(t("Vazgeç", "Cancel")) }
                 }
             }
         }
@@ -195,6 +209,9 @@ fun ShortcutsScreen(data: RadExpandData, snackbar: SnackbarHostState, store: Dat
                     onToggleSelect = { selected = if (r.id in selected) selected - r.id else selected + r.id },
                     onOpen = { isNew = false; editing = r },
                     onEnabled = { en -> store.update { DataOps.setEnabled(it, setOf(r.id), en, now()) } },
+                    categories = data.categories,
+                    onMove = { c -> store.update { DataOps.setCategory(it, setOf(r.id), c, now()) } },
+                    onNewCategory = { categoryTargets = setOf(r.id); askCategory = true },
                 )
                 HorizontalDivider()
             }
@@ -222,24 +239,25 @@ fun ShortcutsScreen(data: RadExpandData, snackbar: SnackbarHostState, store: Dat
 
     if (askCategory) {
         var cat by remember { mutableStateOf("") }
+        val targets = categoryTargets
+        fun apply(c: String) {
+            store.update { DataOps.setCategory(it, targets, c.trim(), now()) }
+            selected = emptySet(); selectMode = false; askCategory = false
+        }
         AlertDialog(
             onDismissRequest = { askCategory = false },
-            title = { Text(t("Kategori değiştir (${selected.size} kısayol)", "Change category (${selected.size} shortcuts)")) },
+            title = { Text(t("Kategoriye taşı (${targets.size} kısayol)", "Move to category (${targets.size} shortcuts)")) },
             text = {
                 Column {
-                    OutlinedTextField(cat, { cat = it }, label = { Text(t("Kategori", "Category")) }, singleLine = true)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
-                        items(data.categories) { c -> FilterChip(cat == c, { cat = c }, { Text(c) }) }
+                    Hint(t("Bir kategoriye dokunun ya da yeni bir ad yazın.", "Tap a category or type a new name."))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                        data.categories.forEach { c -> FilterChip(false, { apply(c) }, { Text(c) }) }
+                        FilterChip(false, { apply("") }, { Text(t("Kategorisiz", "No category")) })
                     }
+                    OutlinedTextField(cat, { cat = it }, label = { Text(t("Yeni kategori", "New category")) }, singleLine = true)
                 }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    store.update { DataOps.setCategory(it, selected, cat.trim(), now()) }
-                    selected = emptySet()
-                    askCategory = false
-                }) { Text(t("Uygula", "Apply")) }
-            },
+            confirmButton = { TextButton(enabled = cat.isNotBlank(), onClick = { apply(cat) }) { Text(t("Oluştur ve taşı", "Create and move")) } },
             dismissButton = { TextButton(onClick = { askCategory = false }) { Text(t("Vazgeç", "Cancel")) } },
         )
     }
@@ -254,7 +272,11 @@ private fun ShortcutRow(
     onToggleSelect: () -> Unit,
     onOpen: () -> Unit,
     onEnabled: (Boolean) -> Unit,
+    categories: List<String>,
+    onMove: (String) -> Unit,
+    onNewCategory: () -> Unit,
 ) {
+    var menu by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth()
             .combinedClickable(onClick = { if (selecting) onToggleSelect() else onOpen() }, onLongClick = onToggleSelect)
@@ -282,6 +304,19 @@ private fun ShortcutRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (!r.deleted && !selecting) Switch(r.enabled, onEnabled)
+        if (!r.deleted && !selecting) {
+            Switch(r.enabled, onEnabled)
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, t("Kategoriye taşı", "Move to category")) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    Text(t("Kategoriye taşı", "Move to category"), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                    categories.filter { it != r.category }.forEach { c ->
+                        DropdownMenuItem(text = { Text("→ $c") }, onClick = { menu = false; onMove(c) })
+                    }
+                    if (r.category.isNotBlank()) DropdownMenuItem(text = { Text(t("→ Kategorisiz", "→ No category")) }, onClick = { menu = false; onMove("") })
+                    DropdownMenuItem(text = { Text(t("Yeni kategori…", "New category…")) }, onClick = { menu = false; onNewCategory() })
+                }
+            }
+        }
     }
 }

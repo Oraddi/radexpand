@@ -33,7 +33,7 @@ Rapor, şablon ve yazışma gibi tekrar eden metinler için yapıldı. Her progr
 | genişlemeden hemen sonra **Shift + Backspace** | yazdığınız kısayol geri gelir (`rapor` → `rp`); **Backspace** tek başına her zaman normal siler. Geri alma tuşu Ayarlar'dan değiştirilebilir |
 
 - **Tamamen çevrimdışı.** Android uygulamasının internet izni yoktur; yazdıklarınız cihazdan çıkamaz.
-- **Kelime önerisi:** ilk harfleri yazınca kelimenin tamamı önerilir, Tab ile kabul edilir ("mut" → "mutfak"). Yazdığınız kelimeleri öğrenir; tıp/radyoloji terimleri ve Türkçe genel kelime listesi de içerir.
+- **Kelime önerisi:** ilk harfleri yazınca kelimenin tamamı önerilir, Tab ile kabul edilir ("mut" → "mutfak"). Yazdığınız kelimeleri öğrenir; tıp/radyoloji terimleri ve Türkçe genel kelime listesi de içerir. Öğrenilen kelimeleri arayıp toplu silebilir, elle ekleyip düzeltebilirsiniz; silinen kelime hiç önerilmez ve diğer cihazlarda da silinir.
 - **Kısayol arama paneli (Alt + Space):** kayıtlı kısayollar listelenir; yazarak arayın, Enter ile yazdırın (Espanso'daki gibi).
 - **Espanso** dosyalarını (`.yml`) önizlemeyle içe aktarır ve Espanso biçiminde dışa aktarır.
 - **Cihazlar arası taşıma:** kendi sunucunuz varsa Windows bilgisayarlar arasında **otomatik** (bağlantı metnini bir kez yapıştırırsınız); Drive masaüstü programı varsa ortak bir dosya üzerinden otomatik; yoksa "Drive'a gönder / Drive'dan al" ile iki tıkla elle. Son değişiklik kazanır, silmeler de taşınır.
@@ -42,7 +42,7 @@ Rapor, şablon ve yazışma gibi tekrar eden metinler için yapıldı. Her progr
 - **Her şey Ayarlar'dan değiştirilebilir:**
   - Space / Enter / Tab'ın görevi ve isteğe bağlı özel genişletme tuşu (ör. F2);
   - kelime kuralları ve büyük harf davranışı;
-  - tema, renk, yazı boyutu;
+  - tema (açık, koyu, sepya, gece mavisi, tam siyah, yüksek karşıtlık), 12 renk, yazı boyutu;
   - yedekler ve uygulama bazında kapatma.
 - Uygulamanın içinde kısa bir **"Nasıl kullanılır"** rehberi ve isteğe bağlı bir **örnek kısayol paketi** vardır.
 - Arayüz Türkçe ve İngilizcedir; dil ilk açılışta sorulur.
@@ -130,7 +130,7 @@ Example: shortcut `rpt` → text `report`
 | **Shift + Backspace** right after an expansion | your abbreviation comes back (`report` → `rpt`); **Backspace** alone always deletes normally. The undo key can be changed in Settings |
 
 - **Fully offline.** The Android app has no internet permission; what you type cannot leave the device.
-- **Word suggestions:** after the first letters the whole word is suggested; accept with Tab. Learns the words you type and includes medical/radiology terms and a general Turkish word list.
+- **Word suggestions:** after the first letters the whole word is suggested; accept with Tab. Learns the words you type and includes medical/radiology terms and a general Turkish word list. You can search and bulk-delete learned words, add or correct them by hand; a deleted word is never suggested and is deleted on your other devices too.
 - **Shortcut search panel (Alt + Space):** lists your saved shortcuts; type to search, Enter to insert (like Espanso).
 - Imports **Espanso** files (`.yml`) with a preview and exports to Espanso format.
 - **Moving between devices:** **automatic** between Windows computers if you have your own server (you paste a connection line once); automatic through a shared file if the Drive desktop program is installed; otherwise by hand in two clicks with "Send to Drive / Get from Drive". The latest change wins; deletions are synced too.
@@ -139,7 +139,7 @@ Example: shortcut `rpt` → text `report`
 - **Everything is configurable in Settings:**
   - what Space / Enter / Tab do, plus an optional custom expand key (e.g. F2);
   - word rules and capitalisation;
-  - theme, colour and text size;
+  - theme (light, dark, sepia, night blue, pure black, high contrast), 12 colours, text size;
   - backups and per-app disable.
 - Includes a short in-app **"How to use"** guide and an optional **sample shortcut pack**.
 - The interface is in Turkish and English; you choose the language at first launch.

@@ -181,10 +181,11 @@ enum class KeyAction {
 enum class CaseMode { OFF, KEEP_TEXT, CAPITAL, FULL }
 
 @Serializable
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+/** SEPIA: sicak kagit rengi; BLACK: tam siyah (OLED); NAVY: gece mavisi; CONTRAST: yuksek karsitlik (acik). */
+enum class ThemeMode { SYSTEM, LIGHT, DARK, SEPIA, BLACK, NAVY, CONTRAST }
 
 @Serializable
-enum class Accent { TEAL, BLUE, PURPLE, ORANGE, GREEN, DYNAMIC }
+enum class Accent { TEAL, BLUE, PURPLE, ORANGE, GREEN, RED, PINK, INDIGO, CYAN, AMBER, BROWN, SLATE, DYNAMIC }
 
 /** Espanso'da `word` olmayan kisayollar nasil aktarilsin (A6). */
 @Serializable

@@ -85,6 +85,28 @@ fun AndroidSettings(data: RadExpandData) {
             supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
             startKeyCapture = { cb -> KeyCapture.pending = cb },
             cancelKeyCapture = { KeyCapture.pending = null },
+            update = {
+                SectionTitle(t("Güncelleme", "Updates"))
+                val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?" }
+                Text(t("Bu sürüm: ", "This version: ") + version)
+                Hint(
+                    t(
+                        "RadExpand'in internet izni yoktur; güncellemeyi tarayıcı indirir. \"Son sürümü indir\" → indirme bitince bildirime dokunun → \"Güncelle\". Kısayollarınız ve ayarlarınız korunur.",
+                        "RadExpand has no internet permission; the browser downloads the update. \"Download latest version\" → when it finishes, tap the notification → \"Update\". Your shortcuts and settings are kept.",
+                    ),
+                )
+                Hint(
+                    t(
+                        "Her seferinde izin açıp kapatmamak için (Samsung): 1) Ayarlar → Güvenlik ve gizlilik → Otomatik Engelleyici kapalı kalsın (açıkken hiçbir APK kurulamaz). 2) İlk güncellemede tarayıcıya \"Bu kaynaktan izin ver\" deyin ve açık bırakın. 3) Play Koruma \"yine de yükle\" sorarsa onaylayın. Bunlar bir kez yapılınca sonraki güncellemeler iki dokunuşla kurulur.",
+                        "To avoid toggling permissions every time (Samsung): 1) Settings → Security and privacy → keep Auto Blocker off (while on, no APK can be installed). 2) On the first update allow \"this source\" for the browser and leave it on. 3) If Play Protect asks, choose \"install anyway\". After doing this once, later updates install with two taps.",
+                    ),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { openUrl(ctx, "https://github.com/Oraddi/radexpand/releases/latest/download/RadExpand.apk") }) { Text(t("Son sürümü indir", "Download latest version")) }
+                    OutlinedButton(onClick = { openUrl(ctx, "https://github.com/Oraddi/radexpand/releases/latest") }) { Text(t("Sürüm notları", "Release notes")) }
+                }
+                Hint(t("Otomatik takip için: Obtainium uygulamasına github.com/Oraddi/radexpand adresini ekleyin; yeni sürüm çıkınca haber verir.", "For automatic tracking: add github.com/Oraddi/radexpand to the Obtainium app; it notifies you of new versions."))
+            },
             top = { KeyboardSetupCard(alwaysShow = true) },
             bottom = {
                 val stats by CompatStats.stats.collectAsState()
@@ -115,20 +137,7 @@ fun AndroidSettings(data: RadExpandData) {
                         "RadExpand has no on-screen keyboard. When the physical keyboard is disconnected, Android switches to the on-screen keyboard (Samsung Keyboard first, otherwise Gboard). Android does not switch back automatically when you reconnect it: tap the keyboard icon in the navigation bar and choose RadExpand.",
                     ),
                 )
-                SectionTitle(t("Güncelleme", "Updates"))
                 val version = remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "?" }
-                Text(t("Bu sürüm: ", "This version: ") + version)
-                Hint(
-                    t(
-                        "RadExpand'in internet izni yoktur; güncellemeyi tarayıcı indirir. \"Son sürümü indir\" GitHub'daki en yeni APK'yı tarayıcıda indirir. İndirme bitince bildirime dokunun → \"Güncelle\". Kısayollarınız ve ayarlarınız korunur. (İlk seferde Android, tarayıcıya \"bilinmeyen uygulama yükleme\" izni sorabilir.)",
-                        "RadExpand has no internet permission; the browser downloads the update. \"Download latest version\" downloads the newest APK from GitHub in the browser. When it finishes, tap the notification → \"Update\". Your shortcuts and settings are kept. (The first time, Android may ask to allow the browser to install unknown apps.)",
-                    ),
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { openUrl(ctx, "https://github.com/Oraddi/radexpand/releases/latest/download/RadExpand.apk") }) { Text(t("Son sürümü indir", "Download latest version")) }
-                    OutlinedButton(onClick = { openUrl(ctx, "https://github.com/Oraddi/radexpand/releases/latest") }) { Text(t("Sürüm notları", "Release notes")) }
-                }
-                Hint(t("Otomatik takip için: Obtainium uygulamasına github.com/Oraddi/radexpand adresini ekleyin; yeni sürüm çıkınca haber verir.", "For automatic tracking: add github.com/Oraddi/radexpand to the Obtainium app; it notifies you of new versions."))
                 SectionTitle(t("Hakkında", "About"))
                 Text("RadExpand $version · MIT")
                 Hint(
