@@ -1,5 +1,19 @@
 # Değişiklikler / Changelog
 
+## 0.9.0
+
+**Türkçe**
+- **Windows: otomatik güncelleme:** yeni sürüm indirilir, doğrulanır ve bilgisayar 10 dakika boş kalınca (RadExpand penceresi kapalı, oyun açık değilken) sormadan kurulur; RadExpand tepside yeniden açılır. Yarım kalmış bir kısayol düzenlemesi varken kurulmaz.
+  - **Varsayılan olarak açıktır.** Kapatmak için: Ayarlar → Güncelleme → "Yeni sürümü kendiliğinden kur".
+  - Yalnızca MSI ile kurulan RadExpand'de çalışır; ZIP sürümü eskisi gibi yalnızca haber verir.
+- Windows: "İndir ve kur" da artık indirilen dosyayı kurmadan önce doğrular.
+
+**English**
+- **Windows: automatic updates:** a new version is downloaded, verified and installed without asking once the computer has been idle for 10 minutes (RadExpand window closed, no game open); RadExpand reopens in the tray. It does not install while a shortcut edit is unfinished.
+  - **On by default.** To turn it off: Settings → Updates → "Install new versions automatically".
+  - Works only when installed with the MSI; the ZIP version still only notifies you.
+- Windows: "Download and install" now also verifies the downloaded file before installing.
+
 ## 0.8.0
 
 **Türkçe**

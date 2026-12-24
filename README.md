@@ -81,7 +81,8 @@ Güncellemeler eski sürümün üzerine kurulur ve kısayollarınız kalır.
 2. RadExpand sistem tepsisinde çalışır. Pencereyi kapatınca arka planda devam eder; sağ tık menüsünde Aç / Duraklat / Çıkış vardır.
 3. **Başka bir metin genişletici (ör. Espanso) kullanıyorsanız kapatın.** İkisi birlikte çalışırsa kısayollar iki kez genişler; RadExpand bunu fark edip uyarır.
 4. **Güncelleme:** Açılışta ve günde bir kez GitHub'a tek bir küçük istek gönderilir; yazdığınız hiçbir şey gönderilmez.
-   Yeni sürüm varsa **Ayarlar → Güncelleme → İndir ve kur** çıkar. Sormadan kurmaz ve kontrol ayarlardan kapatılabilir.
+   Yeni sürüm indirilir, doğrulanır (SHA-256) ve bilgisayar 10 dakika boş kalınca, RadExpand penceresi kapalıyken kendiliğinden kurulur; RadExpand yeniden açılır.
+   Beklemek istemezseniz **Ayarlar → Güncelleme → İndir ve kur**. Aynı yerden "Yeni sürümü kendiliğinden kur" ya da kontrolün tamamı kapatılabilir. ZIP sürümü yalnızca haber verir.
 
 ### Kendi sunucunuzla otomatik eşitleme (Windows)
 Bir sunucunuz varsa (ev sunucusu, küçük bir VPS…) bütün bilgisayarlar aynı kısayolları ve öğrenilen kelimeleri kendiliğinden kullanır:
@@ -179,7 +180,8 @@ Updates install over the old version and your shortcuts are kept.
 2. RadExpand lives in the system tray. Closing the window keeps it running; right-click the tray icon for Open / Pause / Exit.
 3. **If you use another text expander (e.g. Espanso), close it.** Running both expands shortcuts twice; RadExpand detects this and warns you.
 4. **Updates:** one small request goes to GitHub at startup and once a day; nothing you type is ever sent.
-   When a new version exists, **Settings → Updates → Download and install** appears. It never installs without asking, and the check can be turned off in Settings.
+   A new version is downloaded, verified (SHA-256) and installed by itself once the computer has been idle for 10 minutes with the RadExpand window closed; RadExpand then reopens.
+   To skip the wait use **Settings → Updates → Download and install**. "Install new versions automatically", or the check itself, can be turned off in the same place. The ZIP version only notifies you.
 
 ### Automatic sync with your own server (Windows)
 If you have a server (a home server, a small VPS…), every computer uses the same shortcuts and learned words automatically:

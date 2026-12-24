@@ -328,9 +328,14 @@ private fun WindowsSettings(data: RadExpandData, onExit: () -> Unit) {
                 Text(t("Bu sürüm: ", "This version: ") + Updater.currentVersion)
                 SwitchRow(
                     t("Güncellemeleri otomatik kontrol et", "Check for updates automatically"),
-                    t("Açılışta ve günde bir kez GitHub'a tek küçük bir istek gönderilir; yazdığınız hiçbir şey gönderilmez. Sormadan kurmaz.", "One small request to GitHub at startup and once a day; nothing you type is sent. Never installs without asking."),
+                    t("Açılışta ve günde bir kez GitHub'a tek küçük bir istek gönderilir; yazdığınız hiçbir şey gönderilmez.", "One small request to GitHub at startup and once a day; nothing you type is sent."),
                     s.checkUpdates,
                 ) { v -> set { it.copy(checkUpdates = v) } }
+                if (s.checkUpdates) SwitchRow(
+                    t("Yeni sürümü kendiliğinden kur", "Install new versions automatically"),
+                    t("Yeni sürüm indirilir; bilgisayar 10 dakika boş kalınca, RadExpand penceresi kapalıyken sessizce kurulur ve RadExpand yeniden açılır. Yalnızca kurulum dosyasıyla (MSI) kurulan RadExpand'de çalışır. Kapalıysa yalnızca haber verilir.", "The new version is downloaded, then installed silently once the computer has been idle for 10 minutes with the RadExpand window closed; RadExpand then reopens. Works only when RadExpand was installed with the MSI installer. When off, you are only notified."),
+                    s.autoUpdate,
+                ) { v -> set { it.copy(autoUpdate = v) } }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(onClick = { Updater.checkNow() }, enabled = !upd.checking && !upd.downloading) { Text(if (upd.checking) t("Kontrol ediliyor…", "Checking…") else t("Şimdi kontrol et", "Check now")) }
                     if (upd.updateAvailable && upd.installerUrl != null) {

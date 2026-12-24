@@ -88,6 +88,19 @@ fun main(args: Array<String>) {
         }
         val showRequests by ShowSignal.requests.collectAsState()
         LaunchedEffect(showRequests) { if (showRequests > 0) open() }
+        // Otomatik guncelleme: yalnizca pencere gizli/kucultulmusken ve yarim kalmis duzenleme yokken; soru sormadan cikar.
+        LaunchedEffect(Unit) {
+            Updater.uiFree = { (!visible || windowState.isMinimized) && com.radexpand.ui.OpenEdits.count.get() == 0 }
+            Updater.quietExit = {
+                javax.swing.SwingUtilities.invokeLater {
+                    ServerSync.finishPending()
+                    Host.stop()
+                    exitApplication()
+                }
+                Thread.sleep(15_000)
+                Runtime.getRuntime().halt(0) // takilirsa kurulumu bekletme
+            }
+        }
         val icon = rememberVectorPainter(AppIcon)
         val data by DesktopStore.data.collectAsState()
         fun quit() {

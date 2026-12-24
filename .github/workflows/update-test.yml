@@ -1,0 +1,56 @@
+# Gercek otomatik guncelleme denemesi: bu kod eski bir surum numarasiyla (0.7.99) derlenip kurulur; uygulamanin
+# GitHub'daki son surumu kendi indirip, bilgisayar bosken sormadan kurmasi ve yeniden acilmasi beklenir (~20 dk).
+# Real self-update check: build this code as 0.7.99, install it, and wait until it updates itself to the latest release.
+name: Update test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - desktop/src/main/kotlin/com/radexpand/desktop/Updater.kt
+      - .github/workflows/update-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  self-update:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build as 0.7.99 and install
+        shell: pwsh
+        run: |
+          ./gradlew.bat --no-daemon :desktop:packageMsi "-PradexpandVersion=0.7.99"
+          if ($LASTEXITCODE) { exit 1 }
+          $msi = Resolve-Path desktop/build/compose/binaries/main/msi/RadExpand-0.7.99.msi
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait -PassThru
+          if ($p.ExitCode) { throw "msiexec $($p.ExitCode)" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\RadExpand\RadExpand.exe")) { throw 'not installed' }
+      - name: Wait for the app to update itself
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $want = (gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name).TrimStart('v')
+          $dir = "$env:LOCALAPPDATA\RadExpand"
+          Start-Process "$dir\RadExpand.exe" --minimized
+          Start-Sleep 20
+          $old = @(Get-Process RadExpand -ErrorAction SilentlyContinue).Id
+          if (-not $old) { throw 'app did not start' }
+          $end = (Get-Date).AddMinutes(20)
+          while ((Get-Date) -lt $end) {
+            Start-Sleep 15
+            $cfg = Get-Content "$dir\app\RadExpand.cfg" -Raw -ErrorAction SilentlyContinue
+            $new = @(Get-Process RadExpand -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $old })
+            if ($cfg -match "app-version=$([regex]::Escape($want))\s" -and $new) { "Updated itself to $want and reopened."; exit 0 }
+          }
+          Get-Content "$env:APPDATA\RadExpand\desktop.json" -ErrorAction SilentlyContinue
+          throw "did not update to $want"

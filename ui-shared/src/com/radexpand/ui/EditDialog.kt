@@ -52,6 +52,7 @@ fun EditDialog(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    OpenEdits.Track()
     var trigger by remember(initial.id) { mutableStateOf(initial.trigger) }
     var repl by remember(initial.id) { mutableStateOf(TextFieldValue(initial.replacement)) }
     var mode by remember(initial.id) { mutableStateOf(initial.mode) }

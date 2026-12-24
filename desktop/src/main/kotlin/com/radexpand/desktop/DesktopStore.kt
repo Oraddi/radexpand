@@ -27,6 +27,10 @@ data class DesktopPrefs(
     val serverUrl: String? = null,
     /** Bağlantı anahtarı, Windows DPAPI ile bu kullanıcıya özel şifrelenmiş (Base64). Düz metin saklanmaz. */
     val serverKeyProtected: String? = null,
+    /** Otomatik guncelleme: son denenen surum, deneme sayisi ve zamani (basarisiz kurulum surekli yinelenmesin). */
+    val autoUpdateVersion: String? = null,
+    val autoUpdateTries: Int = 0,
+    val autoUpdateAt: Long = 0,
 )
 
 /**

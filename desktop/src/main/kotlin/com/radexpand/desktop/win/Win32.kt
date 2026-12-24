@@ -298,3 +298,10 @@ object Injector {
     @Suppress("unused")
     private fun ptr(p: Pointer?) = p
 }
+
+/** Son klavye/fare hareketinden bu yana gecen sure (ms); okunamazsa 0 (mesgul say). */
+fun idleMillis(): Long {
+    val info = WinUser.LASTINPUTINFO()
+    if (!User32.INSTANCE.GetLastInputInfo(info)) return 0
+    return (Kernel32.INSTANCE.GetTickCount() - info.dwTime).toLong().coerceAtLeast(0)
+}

@@ -110,6 +110,8 @@ data class AppSettings(
     /** Bu uzunluktan uzun metinler pano ile yapistirilsin (0 = hic). */
     val pasteLongerThan: Int = 0,
     val checkUpdates: Boolean = true,
+    /** Windows: yeni surum, bilgisayar bosken sormadan kurulsun ([checkUpdates] aciksa). */
+    val autoUpdate: Boolean = true,
     /** Oyun on plandayken kanca tamamen kaldirilir (genisletme, oneri ve tus kisayollari yok). */
     val pauseInGames: Boolean = true,
 
