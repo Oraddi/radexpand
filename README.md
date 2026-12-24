@@ -33,6 +33,8 @@ Rapor, şablon ve yazışma gibi tekrar eden metinler için yapıldı. Her progr
 | genişlemeden hemen sonra **Shift + Backspace** | yazdığınız kısayol geri gelir (`rapor` → `rp`); **Backspace** tek başına her zaman normal siler. Geri alma tuşu Ayarlar'dan değiştirilebilir |
 
 - **Tamamen çevrimdışı.** Android uygulamasının internet izni yoktur; yazdıklarınız cihazdan çıkamaz.
+- **Kalın yazı:** kısayolu oluştururken "Kalın yaz" seçilebilir; Word'de ve tarayıcıdaki biçimli düzenleyicilerde metin kalın gelir, düz metin alanlarında aynı metin düz yazılır.
+- **Oyunda pasif (Windows):** oyun ön plandayken klavye dinlenmez, çıkınca kendiliğinden devam eder.
 - **Kelime önerisi:** ilk harfleri yazınca kelimenin tamamı önerilir, Tab ile kabul edilir ("mut" → "mutfak"). Yazdığınız kelimeleri öğrenir; tıp/radyoloji terimleri ve Türkçe genel kelime listesi de içerir. Öğrenilen kelimeleri arayıp toplu silebilir, elle ekleyip düzeltebilirsiniz; silinen kelime hiç önerilmez ve diğer cihazlarda da silinir.
 - **Kısayol arama paneli (Alt + Space):** kayıtlı kısayollar listelenir; yazarak arayın, Enter ile yazdırın (Espanso'daki gibi).
 - **Espanso** dosyalarını (`.yml`) önizlemeyle içe aktarır ve Espanso biçiminde dışa aktarır.
@@ -130,6 +132,8 @@ Example: shortcut `rpt` → text `report`
 | **Shift + Backspace** right after an expansion | your abbreviation comes back (`report` → `rpt`); **Backspace** alone always deletes normally. The undo key can be changed in Settings |
 
 - **Fully offline.** The Android app has no internet permission; what you type cannot leave the device.
+- **Bold text:** choose "Write in bold" when creating a shortcut; the text arrives bold in Word and in rich editors in the browser, and plain in plain-text fields.
+- **Inactive in games (Windows):** the keyboard is not listened to while a game is in front; it resumes by itself afterwards.
 - **Word suggestions:** after the first letters the whole word is suggested; accept with Tab. Learns the words you type and includes medical/radiology terms and a general Turkish word list. You can search and bulk-delete learned words, add or correct them by hand; a deleted word is never suggested and is deleted on your other devices too.
 - **Shortcut search panel (Alt + Space):** lists your saved shortcuts; type to search, Enter to insert (like Espanso).
 - Imports **Espanso** files (`.yml`) with a preview and exports to Espanso format.

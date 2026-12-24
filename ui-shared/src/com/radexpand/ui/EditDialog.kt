@@ -57,12 +57,13 @@ fun EditDialog(
     var mode by remember(initial.id) { mutableStateOf(initial.mode) }
     var boundary by remember(initial.id) { mutableStateOf(initial.wordBoundary) }
     var case by remember(initial.id) { mutableStateOf(initial.propagateCase) }
+    var bold by remember(initial.id) { mutableStateOf(initial.bold) }
     var enabled by remember(initial.id) { mutableStateOf(initial.enabled) }
     var category by remember(initial.id) { mutableStateOf(initial.category) }
 
     val draft = initial.copy(
         trigger = trigger.trim(), replacement = repl.text, mode = mode, wordBoundary = boundary,
-        propagateCase = case, enabled = enabled, category = category.trim(), deleted = false,
+        propagateCase = case, enabled = enabled, category = category.trim(), deleted = false, bold = bold,
     )
     val problems = DataOps.validateDetailed(data, draft)
     val blocked = problems.any { it.blocking }
@@ -88,6 +89,7 @@ fun EditDialog(
                     repl, { repl = it },
                     label = { Text(t("Genişletilecek metin", "Replacement text")) },
                     minLines = 3, maxLines = 12,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (bold) FontWeight.Bold else null),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,6 +137,14 @@ fun EditDialog(
                     t("Ri → Hiperintens, İzş → İzlenmiştir.", "Ri → Hyperintense, NSI → NORMAL STUDY."),
                     case,
                 ) { case = it }
+                SwitchRow(
+                    t("Kalın yaz", "Write in bold"),
+                    t(
+                        "Metnin tamamı kalın yazılır. Yalnızca biçimli yazıyı destekleyen programlarda (Word, tarayıcıdaki düzenleyiciler) görünür; diğerlerinde aynı metin düz yazılır.",
+                        "The whole text is written in bold. Only visible in programs that support formatted text (Word, editors in the browser); elsewhere the same text is written plain.",
+                    ),
+                    bold,
+                ) { bold = it }
                 SwitchRow(t("Aktif", "Active"), t("Pasif kısayollar saklanır ama genişlemez.", "Inactive shortcuts are kept but do not expand."), enabled) { enabled = it }
 
                 OutlinedTextField(category, { category = it }, label = { Text(t("Kategori", "Category")) }, singleLine = true, modifier = Modifier.fillMaxWidth())

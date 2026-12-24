@@ -1,5 +1,6 @@
 package com.radexpand.desktop
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,9 +63,12 @@ private fun acquireSingleInstance(): Boolean {
 fun main(args: Array<String>) {
     Lang.lang = Lang.defaultFor(DesktopStore.data.value.settings.language)
     if (!acquireSingleInstance()) {
+        // Zaten calisiyor: calisan kopyanin penceresini one getir (Windows ile otomatik acilista sessizce cik).
+        if ("--minimized" in args || ShowSignal.send()) exitProcess(0)
         JOptionPane.showMessageDialog(null, tx("RadExpand zaten çalışıyor (sistem tepsisindeki simgeye bakın).", "RadExpand is already running (see the icon in the system tray)."), "RadExpand", JOptionPane.INFORMATION_MESSAGE)
         exitProcess(0)
     }
+    ShowSignal.listen()
     Host.start(DesktopStore)
     DesktopSync.start()
     ServerSync.start()
@@ -74,6 +78,16 @@ fun main(args: Array<String>) {
 
     application {
         var visible by remember { mutableStateOf("--minimized" !in args) }
+        val windowState = rememberWindowState(width = 1180.dp, height = 820.dp)
+        var frontTick by remember { mutableStateOf(0) }
+        fun open() {
+            visible = true
+            windowState.isMinimized = false
+            frontTick++
+            ServerSync.syncNow()
+        }
+        val showRequests by ShowSignal.requests.collectAsState()
+        LaunchedEffect(showRequests) { if (showRequests > 0) open() }
         val icon = rememberVectorPainter(AppIcon)
         val data by DesktopStore.data.collectAsState()
         fun quit() {
@@ -97,10 +111,14 @@ fun main(args: Array<String>) {
         }
         Tray(
             icon = icon,
-            tooltip = if (Host.paused) t("RadExpand (duraklatıldı)", "RadExpand (paused)") else "RadExpand",
-            onAction = { visible = true; ServerSync.syncNow() },
+            tooltip = when {
+                Host.paused -> t("RadExpand (duraklatıldı)", "RadExpand (paused)")
+                Host.gameMode -> t("RadExpand (oyun açık, pasif)", "RadExpand (game open, inactive)")
+                else -> "RadExpand"
+            },
+            onAction = { open() },
             menu = {
-                Item(t("RadExpand'i aç", "Open RadExpand"), onClick = { visible = true; ServerSync.syncNow() })
+                Item(t("RadExpand'i aç", "Open RadExpand"), onClick = { open() })
                 Item(if (Host.paused) t("Devam et", "Resume") else t("Duraklat", "Pause"), onClick = { Host.paused = !Host.paused })
                 Separator()
                 Item(t("Çıkış", "Exit"), onClick = { quit() })
@@ -118,8 +136,9 @@ fun main(args: Array<String>) {
             visible = visible,
             title = "RadExpand",
             icon = icon,
-            state = rememberWindowState(width = 1180.dp, height = 820.dp),
+            state = windowState,
         ) {
+            LaunchedEffect(frontTick) { if (frontTick > 0) bringToFront(window) }
             RadTheme(data.settings) {
                 DesktopRoot(onHide = { visible = false }, onExit = { quit() })
             }

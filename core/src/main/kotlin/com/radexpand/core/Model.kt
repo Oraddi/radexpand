@@ -34,6 +34,8 @@ data class Shortcut(
     val category: String = "",
     /** "Ri" -> "Hiperintens", "RI" -> "HİPERİNTENS" (Turkce kurallarla). */
     val propagateCase: Boolean = true,
+    /** Metin kalin yazilsin (bicimi destekleyen programlarda; digerlerinde duz metin). */
+    val bold: Boolean = false,
 )
 
 /** Genisletmeyi tetikleyebilen tuslar. */
@@ -140,8 +142,9 @@ interface EditorPort {
     /**
      * Imlecin solundaki [deleteCount] karakteri sil ve yerine [insert] yaz (tek islem olarak).
      * [cursorBack] > 0 ise imleci yazilan metnin sonundan o kadar geri tasir.
+     * [boldLength]: [insert] metninin basindan kac karakter kalin yazilsin (0 = bicimsiz; destek yoksa yok sayilir).
      */
-    fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int = 0): Boolean
+    fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int = 0, boldLength: Int = 0): Boolean
 
     /** Kullanicinin bastigi tetik tusunu (Enter ya da Tab) uygulamaya ilet: yeni satir, gonder, sonraki alan. */
     fun sendKey(key: TriggerKey)

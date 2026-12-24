@@ -1,5 +1,25 @@
 # Değişiklikler / Changelog
 
+## 0.8.0
+
+**Türkçe**
+- **Kalın yazı:** kısayol penceresinde "Kalın yaz" seçeneği; metnin tamamı kalın yazılır, arkasından yazdıklarınız düz devam eder.
+  - Word'de yalnızca eklenen metin kalın yapılır, yazı tipi değişmez.
+  - Tarayıcılarda (Chrome, Edge, Firefox, Brave…) pano ile biçimli yapıştırılır; panonun önceki içeriği geri konur.
+  - Biçimi desteklemeyen ya da listede olmayan programlarda aynı metin düz yazılır. Android'de sonuç uygulamaya bağlıdır.
+- **Windows: oyun açıkken pasif:** oyun ön plandayken RadExpand klavyeyi ve fareyi hiç dinlemez, çıkınca kendiliğinden devam eder (Ayarlar → Windows'tan kapatılabilir). Yalnızca tam ekran olmak oyun sayılmaz; PACS/RIS ve tarayıcı etkilenmez.
+- **Windows: yeniden açınca pencere gelir:** RadExpand tepside çalışırken Başlat menüsünden ya da masaüstünden açılırsa "zaten çalışıyor" uyarısı yerine penceresi öne gelir.
+- Windows: yazma sırasında oluşan bir hata artık klavye kuyruğunu kilitleyemez.
+
+**English**
+- **Bold text:** a "Write in bold" option in the shortcut dialog; the whole text is written in bold and what you type next stays plain.
+  - In Word only the inserted text is made bold; the font does not change.
+  - In browsers (Chrome, Edge, Firefox, Brave…) it is pasted with formatting via the clipboard; the previous clipboard content is restored.
+  - In programs without formatting support, or not on the list, the same text is written plain. On Android the result depends on the app.
+- **Windows: inactive while a game is open:** while a game is in front RadExpand does not listen to the keyboard or mouse at all and resumes by itself afterwards (can be turned off in Settings → Windows). Full screen alone does not count as a game; PACS/RIS and browsers are not affected.
+- **Windows: opening it again shows the window:** starting RadExpand from the Start menu or desktop while it runs in the tray brings up its window instead of an "already running" message.
+- Windows: an error while writing can no longer block the keyboard queue.
+
 ## 0.7.0
 
 **Türkçe**

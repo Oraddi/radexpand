@@ -372,7 +372,7 @@ class ExpansionEngine(
         val text = fields.text
         val back = if (hasCursor) text.length - fields.positions[0] else 0
         val ins = if (hasCursor) text else text + suffix
-        if (!port.replaceBeforeCursor(del, ins, back)) {
+        if (!port.replaceBeforeCursor(del, ins, back, if (m.shortcut.bold) text.length else 0)) {
             diag.log("HATA: editör değişikliği kabul etmedi")
             return null
         }

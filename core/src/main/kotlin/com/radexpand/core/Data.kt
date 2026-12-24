@@ -23,14 +23,16 @@ data class ShortcutRecord(
     val deleted: Boolean = false,
     /** Ice aktarma notu vb. (ornegin "Espanso: word yoktu"). */
     val note: String = "",
+    /** Kalin yaz (0.8.0). Eski surumler bu alani bilmez ve yok sayar. */
+    val bold: Boolean = false,
 ) {
-    fun toShortcut() = Shortcut(trigger, replacement, mode, wordBoundary, enabled && !deleted, category, propagateCase)
+    fun toShortcut() = Shortcut(trigger, replacement, mode, wordBoundary, enabled && !deleted, category, propagateCase, bold)
 
     /** Davranisi etkileyen icerik ayni mi (id/zaman/not haric)? */
     fun sameContent(o: ShortcutRecord) =
         trigger == o.trigger && replacement == o.replacement && mode == o.mode &&
             wordBoundary == o.wordBoundary && propagateCase == o.propagateCase && enabled == o.enabled &&
-            category == o.category && deleted == o.deleted
+            category == o.category && deleted == o.deleted && bold == o.bold
 
     companion object {
         fun newId(): String = UUID.randomUUID().toString()
@@ -108,6 +110,8 @@ data class AppSettings(
     /** Bu uzunluktan uzun metinler pano ile yapistirilsin (0 = hic). */
     val pasteLongerThan: Int = 0,
     val checkUpdates: Boolean = true,
+    /** Oyun on plandayken kanca tamamen kaldirilir (genisletme, oneri ve tus kisayollari yok). */
+    val pauseInGames: Boolean = true,
 
     // ---- Android
     /** Fiziksel klavye ayrilinca: varsayilan olarak ekran klavyesine (Samsung Klavye vb.) otomatik gecilir. */
@@ -339,6 +343,13 @@ object SyncMerge {
                     byId[r.id] = r
                 }
                 l.updatedAt > r.updatedAt && !l.sameContent(r) -> fromLocal++
+                // 0.8.0 oncesi surum dosyayi yeniden yazinca "bold" alani duser ama tarih ayni kalir:
+                // isareti tasiyan kopya kazanir (kapatmak her zaman yeni tarihle olur).
+                l.updatedAt == r.updatedAt && r.bold && !l.bold -> {
+                    byId[r.id] = l.copy(bold = true)
+                    fromRemote++
+                }
+                l.updatedAt == r.updatedAt && l.bold && !r.bold -> fromLocal++
             }
         }
         val remoteIds = remote.map { it.id }.toSet()

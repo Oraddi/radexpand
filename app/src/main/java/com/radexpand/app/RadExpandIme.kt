@@ -369,7 +369,7 @@ class RadExpandIme : InputMethodService() {
         val (text, back) = com.radexpand.core.ShortcutSearch.output(s)
         port.attach(ic, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
         try {
-            port.replaceBeforeCursor(0, text, back)
+            port.replaceBeforeCursor(0, text, back, if (s.bold) text.length else 0)
         } finally {
             port.detach()
         }

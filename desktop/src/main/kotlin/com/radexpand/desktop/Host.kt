@@ -39,7 +39,8 @@ import com.radexpand.core.tx
 
 /** Motorun istedigi duzenlemeler; kancanin icinde degil, ayri is parcaciginda uygulanir. */
 sealed interface Action {
-    data class Replace(val del: Int, val text: String, val back: Int) : Action
+    /** [bold]: metnin basindan kac karakter kalin (0 = duz). */
+    data class Replace(val del: Int, val text: String, val back: Int, val bold: Int = 0) : Action
     data class Key(val key: TriggerKey) : Action
     data class Move(val delta: Int) : Action
 }
@@ -48,8 +49,8 @@ sealed interface Action {
 private class RecordingPort : EditorPort {
     val actions = ArrayList<Action>()
     override fun textBeforeCursor(n: Int): CharSequence? = null
-    override fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int): Boolean {
-        actions += Action.Replace(deleteCount, insert.toString(), cursorBack)
+    override fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int, boldLength: Int): Boolean {
+        actions += Action.Replace(deleteCount, insert.toString(), cursorBack, boldLength)
         return true
     }
     override fun sendKey(key: TriggerKey) {
@@ -127,6 +128,8 @@ object DesktopStats : EngineObserver {
  */
 object Host {
     private const val OWN_APP = "RadExpand"
+    private const val GAME_POLL_MS = 1500L
+    private const val GAME_RECHECK_MS = 3000L
     private val lock = Any()
     private lateinit var engine: ExpansionEngine
     private val port = RecordingPort()
@@ -138,6 +141,7 @@ object Host {
     private var ownWindow = false
     private val ownPid = WinProcess.ownPid()
     private var baseConfig = EngineConfig()
+    @Volatile
     private var settings = com.radexpand.core.AppSettings()
     private var specialCombo: KeyCombo? = null
     private var undoCombo: KeyCombo? = null
@@ -186,7 +190,17 @@ object Host {
     private val _recentApps = MutableStateFlow<List<String>>(emptyList())
     val recentApps: StateFlow<List<String>> get() = _recentApps
 
-    val hookActive: Boolean get() = hook?.isActive == true
+    val hookActive: Boolean get() = gameMode || hook?.isActive == true
+
+    /** On planda oyun var: kancalar kaldirildi, RadExpand hicbir tusu gormez. Oyundan cikinca kendiliginden kapanir. */
+    var gameMode by mutableStateOf(false)
+        private set
+
+    @Volatile
+    private var lastGameCheck = 0L
+
+    @Volatile
+    private var stopped = false
 
     fun start(store: DesktopStore) {
         val d = store.data.value
@@ -200,13 +214,56 @@ object Host {
         flusher.scheduleWithFixedDelay({ runCatching { flushWords() } }, 60, 60, java.util.concurrent.TimeUnit.SECONDS)
         apply(d)
         store.addListener { nd -> synchronized(lock) { apply(nd) } }
-        hook = KeyboardHook(::onKey, ::onMouseDown).also { it.start() }
+        startHook()
         DesktopDiag.log(tx("RadExpand başladı", "RadExpand started") + " (${d.buildIndex().size})")
     }
 
     fun stop() {
+        stopped = true
         runCatching { flushWords() }
-        hook?.stop()
+        synchronized(lock) { hook?.stop() }
+    }
+
+    private fun startHook() {
+        hook = KeyboardHook(::onKey, ::onMouseDown).also { it.start() }
+    }
+
+    /** Kanca icinde beklememek icin oyun denetimi arka planda yapilir. */
+    private fun scheduleGameCheck() {
+        if (!settings.pauseInGames) return
+        lastGameCheck = System.currentTimeMillis()
+        flusher.execute { runCatching { if (!gameMode && settings.pauseInGames && GameDetect.foregroundIsGame()) enterGame() } }
+    }
+
+    private fun enterGame() {
+        synchronized(lock) {
+            if (stopped || gameMode) return
+            gameMode = true
+            hook?.stop()
+            hook = null
+            swallowedUp.clear()
+            engine.onExternalCursorMove()
+            _search.value = null
+            _suggestion.value = null
+        }
+        DesktopDiag.log(tx("OYUN algılandı → pasif", "GAME detected → inactive"))
+        flusher.schedule(::pollGame, GAME_POLL_MS, TimeUnit.MILLISECONDS)
+    }
+
+    /** Yalnizca oyun modundayken calisir: oyun on plandan cikinca kancalari geri kurar. */
+    private fun pollGame() {
+        val still = settings.pauseInGames && runCatching { GameDetect.foregroundIsGame() }.getOrDefault(false)
+        if (still) {
+            flusher.schedule(::pollGame, GAME_POLL_MS, TimeUnit.MILLISECONDS)
+            return
+        }
+        synchronized(lock) {
+            if (stopped) return
+            lastHwnd = null
+            startHook()
+            gameMode = false
+        }
+        DesktopDiag.log(tx("OYUNDAN çıkıldı → etkin", "GAME left → active"))
     }
 
     /** Ogrenilen kelimeleri (degistiyse) veri dosyasina yaz; senkron ve Drive'a gonderme bunu tasir. */
@@ -327,6 +384,7 @@ object Host {
     private fun checkForeground() {
         val (hwnd, exeRaw) = WinProcess.foreground()
         val exe = exeRaw.lowercase()
+        if (hwnd != lastHwnd || System.currentTimeMillis() - lastGameCheck > GAME_RECHECK_MS) scheduleGameCheck()
         if (hwnd == lastHwnd) {
             val want = effectiveConfig()
             if (engine.config != want) engine.config = want
@@ -409,7 +467,7 @@ object Host {
         engine.onExternalCursorMove()
         DesktopStats.onExpansion(st.exe, s.trigger)
         DesktopDiag.log("ARAMA ile yazıldı '${s.trigger}'")
-        return listOf(Action.Replace(0, text, back))
+        return listOf(Action.Replace(0, text, back, if (s.bold) text.length else 0))
     }
 
     /** Oneri kutusunda tiklanan kelimeyi yaz. */
@@ -451,16 +509,27 @@ object Host {
         }
     }
 
+    /** Hata olsa bile kuyruk islemeye devam eder; yoksa klavye kilitli kalirdi. */
     private fun perform(actions: List<Action>) {
+        runCatching { performUnsafe(actions) }.onFailure { DesktopDiag.log("HATA: yazma ${it.javaClass.simpleName}") }
+    }
+
+    private fun performUnsafe(actions: List<Action>) {
         val s = settings
         val delay = s.typingDelayMs.coerceIn(0, 200)
         for (a in actions) {
             when (a) {
                 is Action.Replace -> {
                     Injector.send(Injector.backspaces(a.del), delay)
-                    if (s.pasteLongerThan > 0 && a.text.length > s.pasteLongerThan) Injector.paste(a.text)
-                    else Injector.send(Injector.text(a.text), delay)
+                    val exe = if (a.bold > 0) WinProcess.foreground().second.lowercase() else ""
+                    val html = if (a.bold > 0 && exe in BoldText.htmlPrograms) BoldText.html(a.text, a.bold) else null
+                    val long = s.pasteLongerThan > 0 && a.text.length > s.pasteLongerThan
+                    // Pano kullanilamazsa metin yine de yazilir.
+                    val pasted = (html != null || long) && Injector.paste(a.text, html)
+                    if (!pasted) Injector.send(Injector.text(a.text), delay)
                     Injector.send(Injector.lefts(a.back), delay)
+                    // Word: metin her zamanki gibi yazilir, sonra yalnizca o parca kalin yapilir (yazi tipi degismez).
+                    if (exe == BoldText.WORD) DesktopDiag.log("KALIN (Word): " + BoldText.applyInWord(a.text, a.bold, a.back))
                 }
                 is Action.Key -> Injector.send(Injector.tap(if (a.key == TriggerKey.TAB) Vk.TAB else Vk.RETURN), delay)
                 is Action.Move -> Injector.send(if (a.delta > 0) Injector.rights(a.delta) else Injector.lefts(-a.delta), delay)

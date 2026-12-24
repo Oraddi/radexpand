@@ -1,5 +1,9 @@
 package com.radexpand.app
 
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import com.radexpand.core.EditorPort
@@ -22,8 +26,20 @@ class ImeEditorPort : EditorPort {
 
     override fun textBeforeCursor(n: Int): CharSequence? = ic?.getTextBeforeCursor(n, 0)
 
-    override fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int): Boolean {
+    override fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int, boldLength: Int): Boolean {
         val c = ic ?: return false
+        return write(c, deleteCount, styled(insert, boldLength), cursorBack)
+    }
+
+    /** Kalin kisim StyleSpan ile isaretlenir; bicimi desteklemeyen uygulama isareti yok sayar, metin ayni kalir. */
+    private fun styled(s: CharSequence, boldLength: Int): CharSequence {
+        if (boldLength <= 0) return s
+        return SpannableString(s).apply {
+            setSpan(StyleSpan(Typeface.BOLD), 0, boldLength.coerceAtMost(s.length), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    private fun write(c: InputConnection, deleteCount: Int, insert: CharSequence, cursorBack: Int): Boolean {
         // Toplu duzenleme: uygulama silme+ekleme arasini ara durum olarak gormez.
         c.beginBatchEdit()
         try {

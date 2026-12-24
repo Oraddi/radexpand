@@ -178,6 +178,18 @@ object WinProcess {
         return pid.value
     }
 
+    /** Programin tam yolu (onbelleksiz: surec numaralari yeniden kullanilabilir); okunamazsa null. */
+    fun exePath(pid: Int): String? {
+        val h = Kernel32.INSTANCE.OpenProcess(0x1000, false, pid) ?: return null
+        try {
+            val buf = CharArray(1024)
+            val len = IntByReference(buf.size)
+            return if (Kernel32.INSTANCE.QueryFullProcessImageName(h, 0, buf, len)) String(buf, 0, len.value) else null
+        } finally {
+            Kernel32.INSTANCE.CloseHandle(h)
+        }
+    }
+
     fun exeName(pid: Int): String = synchronized(cache) {
         cache.getOrPut(pid) {
             val h = Kernel32.INSTANCE.OpenProcess(0x1000 /* QUERY_LIMITED_INFORMATION */, false, pid) ?: return@getOrPut "?"
@@ -249,14 +261,31 @@ object Injector {
      * Uzun metni pano ile yapistir (Ctrl+V); panonun onceki metni sonra geri konur.
      * Bazi programlar cok uzun tus dizilerini yavas isledigi icin istege baglidir.
      */
-    fun paste(text: String) {
+    fun paste(text: String, html: String? = null): Boolean {
         val cb = java.awt.Toolkit.getDefaultToolkit().systemClipboard
-        val old = runCatching { cb.getData(java.awt.datatransfer.DataFlavor.stringFlavor) as? String }.getOrNull()
-        cb.setContents(java.awt.datatransfer.StringSelection(text.replace("\n", "\r\n")), null)
+        // Resim ve bicimli metin de geri konabilsin diye panonun tamami saklanir.
+        val old = runCatching { cb.getContents(null) }.getOrNull()
+        val plain = text.replace("\n", "\r\n")
+        val content = if (html == null) java.awt.datatransfer.StringSelection(plain) else HtmlSelection(plain, html)
+        // Pano baska bir programda aciksa kisa sure sonra yeniden dene.
+        if ((1..5).none { n -> runCatching { cb.setContents(content, null) }.isSuccess.also { ok -> if (!ok && n < 5) Thread.sleep(30) } }) return false
         Thread.sleep(40)
         send(listOf(intArrayOf(Vk.CONTROL, 0, 0), intArrayOf(0x56, 0, 0), intArrayOf(0x56, 0, KEYUP), intArrayOf(Vk.CONTROL, 0, KEYUP)))
         Thread.sleep(300)
-        if (old != null) runCatching { cb.setContents(java.awt.datatransfer.StringSelection(old), null) }
+        if (old != null && old.transferDataFlavors.isNotEmpty()) runCatching { cb.setContents(old, null) }
+        return true
+    }
+
+    /** Duz metin + HTML: bicimi destekleyen alan HTML'i, digerleri duz metni alir. */
+    private class HtmlSelection(val plain: String, val html: String) : java.awt.datatransfer.Transferable {
+        private val flavors = arrayOf(java.awt.datatransfer.DataFlavor.fragmentHtmlFlavor, java.awt.datatransfer.DataFlavor.stringFlavor)
+        override fun getTransferDataFlavors() = flavors
+        override fun isDataFlavorSupported(f: java.awt.datatransfer.DataFlavor) = flavors.any { it.equals(f) }
+        override fun getTransferData(f: java.awt.datatransfer.DataFlavor): Any = when {
+            flavors[0].equals(f) -> html
+            flavors[1].equals(f) -> plain
+            else -> throw java.awt.datatransfer.UnsupportedFlavorException(f)
+        }
     }
 
     /** Kuyruga alinmis fiziksel bir tusu aynen tekrar gonder. */

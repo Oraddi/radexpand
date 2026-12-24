@@ -1,4 +1,6 @@
-﻿param([switch]$SkipInstall)
+﻿param([switch]$SkipInstall, [string]$Serial = '', [int]$Part = 0, [string]$Only = '')
+# -Serial: birden cok emulator aciksa hangisi (or. emulator-5554). -Part 1/2: testlerin yarisi (iki emulatorde ayni anda).
+if ($Serial) { $env:ANDROID_SERIAL = $Serial }
 $RadTools = $(if ($env:RADEXPAND_TOOLS) { $env:RADEXPAND_TOOLS } else { Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'tools' })
 # Emulator uzerinde Asama 1 kabul testlerini otomatik calistirir.
 #  - Harfler ve bosluk: "adb emu event text" -> emulatorun DONANIM klavyesi (Turkce Q duzeni).
@@ -7,7 +9,7 @@ $RadTools = $(if ($env:RADEXPAND_TOOLS) { $env:RADEXPAND_TOOLS } else { Join-Pat
 $ErrorActionPreference = 'Continue'
 $adb = (Join-Path $RadTools 'android-sdk\platform-tools\adb.exe')
 $apk = Join-Path $PSScriptRoot '..\app\build\outputs\apk\release\app-release.apk'
-$tmp = Join-Path $env:TEMP 'radexpand-emu'
+$tmp = Join-Path $env:TEMP "radexpand-emu$Serial"
 New-Item -ItemType Directory -Force $tmp | Out-Null
 
 function Adb { & $adb @args 2>&1 }
@@ -117,6 +119,11 @@ function FocusedText {
 }
 function Vis($s) { $s -replace ' ', '·' -replace "`n", '⏎' -replace "`t", '⇥' }
 
+if (@(Adb devices | Where-Object { $_ -match '\tdevice$' }).Count -ne 1 -and -not $env:ANDROID_SERIAL) { 'Birden cok ya da hic cihaz yok: -Serial verin'; exit 2 }
+if ($Part) { $half = [math]::Ceiling($tests.Count / 2); $i = 0
+    # Ayni adli tek satirlik 'ri + Enter' kutusu ancak cok satirli olan dolduktan sonra bulunur: ikisi ayni parcada kalir.
+    $tests = @($tests | Where-Object { $first = ($i -lt $half) -or $_.single; $i++; $first -eq ($Part -eq 1) }) }
+if ($Only) { $tests = @($tests | Where-Object { $_.how -eq $Only }) }
 $results = @()
 foreach ($t in $tests) {
     $f = FindField $t.how ([bool]$t.single)
@@ -132,6 +139,7 @@ foreach ($t in $tests) {
     $out = if ($after) { $after.text } else { FocusedText }
     $ok = ($out -ceq $t.exp)
     $results += [pscustomobject]@{ Test = $t.how; Sonuc = $(if ($ok) { 'GECTI' } else { 'KALDI' }); Cikti = (Vis $out) }
+    Write-Host "$($results[-1].Sonuc)  $($t.how)"
 }
 
 # --- Chromium (WebView) alanlari: ayri surecte calisan test sayfasi
@@ -146,7 +154,7 @@ if ($btn) { $c = Center $btn.bounds; Adb shell input tap $c[0] $c[1] | Out-Null 
 Start-Sleep -Seconds 4
 $webSeq = @('ri', 'SPACE', 'ri', 'TAB', 'ler', 'SPACE', 'ri', 'ENTER', 'kcc', 'SPACE', '152')
 $webExp = 'hiperintensite·hiperintensiteler·hiperintensite⏎Karaciğer·kraniokaudal·boyutu·152·mm·ölçülmüştür.'
-foreach ($lbl in @('textarea', 'contenteditable')) {
+foreach ($lbl in $(if ($Part -eq 1) { @('textarea') } elseif ($Part -eq 2) { @('contenteditable') } else { @('textarea', 'contenteditable') })) {
     $f = FindField $lbl $false
     if (-not $f) { $results += [pscustomobject]@{ Test = "WebView $lbl"; Sonuc = 'KUTU YOK'; Cikti = '' }; continue }
     $c = Center $f.bounds

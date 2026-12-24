@@ -358,6 +358,14 @@ private fun WindowsSettings(data: RadExpandData, onExit: () -> Unit) {
                 } else {
                     SwitchRow(t("Windows ile başlat", "Start with Windows"), t("Oturum açınca tepside küçültülmüş başlar.", "Starts minimized in the tray when you sign in."), autostart) { v -> if (Autostart.set(v)) autostart = v }
                 }
+                SwitchRow(
+                    t("Oyun açıkken pasif ol", "Stay inactive while a game is open"),
+                    t(
+                        "Oyun ön plandayken RadExpand klavyeyi ve fareyi hiç dinlemez; oyundan çıkınca 1-2 saniyede kendiliğinden devam eder. Algılanmayan bir oyunu aşağıdaki program listesinden kapatabilirsiniz.",
+                        "While a game is in front, RadExpand does not listen to the keyboard or mouse at all; it resumes by itself 1-2 seconds after you leave the game. A game that is not detected can be turned off in the program list below.",
+                    ),
+                    s.pauseInGames,
+                ) { v -> set { it.copy(pauseInGames = v) } }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(t("Duraklat / devam kısayolu", "Pause / resume shortcut"), fontWeight = FontWeight.Medium)
@@ -383,7 +391,7 @@ private fun WindowsSettings(data: RadExpandData, onExit: () -> Unit) {
                         FilterChip(s.pasteLongerThan == v, { set { it.copy(pasteLongerThan = v) } }, { Text(l) })
                     }
                 }
-                Hint(t("Panodaki önceki metin yapıştırmadan sonra geri konur.", "The previous clipboard text is restored after pasting."))
+                Hint(t("Panonun önceki içeriği yapıştırmadan sonra geri konur.", "The previous clipboard content is restored after pasting."))
 
                 // Windows'ta .exe adlari kucuk harfle tutulur (WINWORD.EXE = winword.exe).
                 val disabledLower = s.disabledPackages.map { it.lowercase() }.toSet()

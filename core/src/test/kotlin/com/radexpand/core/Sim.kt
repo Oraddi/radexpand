@@ -23,7 +23,8 @@ open class FakeEditor(
         return text.substring(max(0, cursor - n), cursor)
     }
 
-    override fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int): Boolean {
+    override fun replaceBeforeCursor(deleteCount: Int, insert: CharSequence, cursorBack: Int, boldLength: Int): Boolean {
+        lastBold = insert.toString().take(boldLength)
         val s = max(0, cursor - deleteCount)
         text.replace(s, cursor, insert.toString())
         cursor = s + insert.length - cursorBack
@@ -39,6 +40,9 @@ open class FakeEditor(
     }
 
     var tabsSent = 0
+
+    /** Son yazmada kalin istenen kisim. */
+    var lastBold = ""
 
     override fun moveCursor(delta: Int) {
         cursor = (cursor + delta).coerceIn(0, text.length)
